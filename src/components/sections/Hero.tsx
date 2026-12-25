@@ -59,7 +59,7 @@ export function Hero({ onOpenCv }: HeroProps) {
             </motion.div>
 
             <motion.div {...fadeProps(0.06)} className="space-y-2.5">
-              <p className="font-mono text-xs uppercase tracking-[0.16em] text-[var(--accent)] font-medium">
+              <p className="font-mono text-sm sm:text-base uppercase tracking-[0.12em] text-[var(--accent)] font-semibold">
                 {profile.roleTitle}
               </p>
               <h1
