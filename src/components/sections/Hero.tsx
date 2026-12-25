@@ -36,10 +36,10 @@ export function Hero({ onOpenCv }: HeroProps) {
         className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-[var(--bg-canvas)]/70 to-[var(--bg-canvas)]"
       />
 
-      <div className="relative max-w-6xl mx-auto px-5 sm:px-8 pt-14 pb-16 sm:pt-20 sm:pb-24">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <div className="relative max-w-6xl mx-auto px-5 sm:px-8 pt-8 pb-14 sm:pt-14 sm:pb-20 lg:pt-20 lg:pb-24">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center">
           {/* Left column: concise presentation */}
-          <div className="lg:col-span-8 space-y-6">
+          <div className="lg:col-span-8 space-y-5 sm:space-y-6">
             <motion.div
               {...fadeProps(0)}
               className="flex flex-wrap items-center gap-3 text-xs font-mono"
@@ -141,12 +141,12 @@ export function Hero({ onOpenCv }: HeroProps) {
             </motion.div>
           </div>
 
-          {/* Right column: clean minimalist portrait frame only (no cluttered repeated specs) */}
+          {/* Portrait: appears first on mobile/tablet, stays on the right on desktop */}
           <motion.div
-            {...fadeProps(0.14)}
-            className="lg:col-span-4 flex justify-start lg:justify-end"
+            {...fadeProps(0.1)}
+            className="order-first lg:order-last lg:col-span-4 flex justify-center lg:justify-end"
           >
-            <figure className="w-48 sm:w-56 lg:w-64 p-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-sm">
+            <figure className="w-36 sm:w-44 lg:w-64 p-1.5 sm:p-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-sm">
               <div className="rounded-xl overflow-hidden bg-white border border-[var(--border-subtle)]">
                 <img
                   src={profile.photo}
