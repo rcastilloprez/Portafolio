@@ -30,7 +30,9 @@ export type TechIconKey =
   | 'electricity'
   | 'git'
   | 'vscode'
-  | 'ai';
+  | 'ai'
+  | 'figma'
+  | 'stitch';
 
 interface TechIconProps {
   name: TechIconKey;
@@ -228,6 +230,30 @@ export function TechIcon({ name, className = 'w-6 h-6' }: TechIconProps) {
       return (
         <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
           <rect x="4" y="10" width="24" height="12" rx="6" fill="none" stroke="#C74634" strokeWidth="3.2" />
+        </svg>
+      );
+
+    case 'figma':
+      return (
+        <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <path d="M12.5 27a3.5 3.5 0 003.5-3.5V20h-3.5a3.5 3.5 0 000 7z" fill="#0ACF83" />
+          <path d="M9 16.5A3.5 3.5 0 0112.5 13H16v7h-3.5A3.5 3.5 0 019 16.5z" fill="#A259FF" />
+          <path d="M9 9.5A3.5 3.5 0 0112.5 6H16v7h-3.5A3.5 3.5 0 019 9.5z" fill="#F24E1E" />
+          <path d="M16 6h3.5a3.5 3.5 0 010 7H16V6z" fill="#FF7262" />
+          <circle cx="19.5" cy="16.5" r="3.5" fill="#1ABCFE" />
+        </svg>
+      );
+
+    case 'stitch':
+      return (
+        <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <rect x="5" y="6" width="10" height="10" rx="2.5" fill="#4285F4" />
+          <rect x="17" y="6" width="10" height="10" rx="2.5" fill="#EA4335" fillOpacity="0.9" />
+          <rect x="5" y="18" width="10" height="8" rx="2.5" fill="#34A853" />
+          <path
+            d="M22 17.5l1.2 3.1 3.1 1.2-3.1 1.2-1.2 3.1-1.2-3.1-3.1-1.2 3.1-1.2 1.2-3.1z"
+            fill="#FBBC05"
+          />
         </svg>
       );
 

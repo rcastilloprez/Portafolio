@@ -63,5 +63,7 @@ export const skills: SkillItem[] = [
   // Herramientas
   { name: 'Git y GitHub', icon: 'git', category: 'herramientas', provenance: 'project' },
   { name: 'VS Code', icon: 'vscode', category: 'herramientas', provenance: 'project' },
+  { name: 'Figma', icon: 'figma', category: 'herramientas', provenance: 'project' },
+  { name: 'Google Stitch', icon: 'stitch', category: 'herramientas', provenance: 'project' },
   { name: 'IA en Desarrollo', icon: 'ai', category: 'herramientas', provenance: 'project' },
 ];
