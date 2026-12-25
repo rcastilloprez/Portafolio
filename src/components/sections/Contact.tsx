@@ -10,6 +10,7 @@ import {
   Mail,
   MapPin,
   Send,
+  Trash2,
   Zap,
 } from 'lucide-react';
 import { profile } from '../../data/profile';
@@ -158,6 +159,20 @@ export function Contact({ onOpenCv }: ContactProps) {
       ...prev,
       subject: tpl.subject,
       message: tpl.message,
+    }));
+    setErrors((prev) => ({
+      ...prev,
+      subject: undefined,
+      message: undefined,
+    }));
+  };
+
+  const clearTemplate = () => {
+    setActiveTemplateId(null);
+    setForm((prev) => ({
+      ...prev,
+      subject: '',
+      message: '',
     }));
     setErrors((prev) => ({
       ...prev,
@@ -332,7 +347,7 @@ export function Contact({ onOpenCv }: ContactProps) {
                   <Zap className="w-3 h-3 text-[var(--accent)]" />
                   <span>Plantillas rápidas (opcional)</span>
                 </span>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {QUICK_TEMPLATES.map((tpl) => {
                     const selected = activeTemplateId === tpl.id;
                     return (
@@ -351,6 +366,17 @@ export function Contact({ onOpenCv }: ContactProps) {
                       </button>
                     );
                   })}
+
+                  <button
+                    type="button"
+                    onClick={clearTemplate}
+                    disabled={!activeTemplateId && !form.subject && !form.message}
+                    aria-label="Borrar plantilla y limpiar asunto y mensaje"
+                    title="Limpiar plantilla"
+                    className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)] hover:text-red-600 dark:hover:text-red-400 hover:border-red-300 dark:hover:border-red-800 disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               </div>
 
