@@ -11,8 +11,8 @@ interface LiveSitePreviewProps {
 
 const DESKTOP_W = 1440;
 const DESKTOP_H = 900;
-const MOBILE_W = 390;
-const MOBILE_H = 540;
+const MOBILE_W = 500;
+const MOBILE_H = 660;
 const MOBILE_BREAKPOINT = 560;
 
 export function LiveSitePreview({
@@ -121,7 +121,7 @@ export function LiveSitePreview({
             >
               <div
                 ref={containerRef}
-                className="relative w-full aspect-[390/540] sm:aspect-[16/10] bg-white overflow-hidden"
+                className="relative w-full aspect-[25/33] sm:aspect-[16/10] bg-white overflow-hidden"
               >
                 {/* Instant real screenshot backdrop matching mobile or desktop layout */}
                 <img
