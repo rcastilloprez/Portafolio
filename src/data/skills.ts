@@ -37,7 +37,7 @@ export const skills: SkillItem[] = [
   // Lenguajes
   { name: 'JavaScript', icon: 'javascript', category: 'lenguajes', provenance: 'project' },
   { name: 'Java', icon: 'java', category: 'lenguajes', provenance: 'academic' },
-  { name: 'Python', icon: 'python', category: 'lenguajes', provenance: 'certified' },
+  { name: 'Python', icon: 'python', category: 'lenguajes', provenance: 'learning' },
   { name: 'C', icon: 'c', category: 'lenguajes', provenance: 'academic' },
   { name: 'C++', icon: 'cpp', category: 'lenguajes', provenance: 'academic' },
 
