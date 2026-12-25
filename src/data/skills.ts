@@ -37,6 +37,7 @@ export const skillCategories: { id: SkillCategoryId; label: string }[] = [
 export const skills: SkillItem[] = [
   // Lenguajes
   { name: 'JavaScript', icon: 'javascript', category: 'lenguajes', provenance: 'project' },
+  { name: 'TypeScript', icon: 'typescript', category: 'lenguajes', provenance: 'project' },
   { name: 'Java', icon: 'java', category: 'lenguajes', provenance: 'academic' },
   { name: 'Python', icon: 'python', category: 'lenguajes', provenance: 'learning' },
   { name: 'C', icon: 'c', category: 'lenguajes', provenance: 'academic' },
