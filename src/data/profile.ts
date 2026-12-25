@@ -60,7 +60,7 @@ export const profile: ProfileData = {
     },
     {
       name: 'Inglés',
-      status: 'En aprendizaje',
+      status: 'Intermedio',
       detail: 'Comprensión lectora en desarrollo y contenido audiovisual con subtítulos.',
     },
   ],
