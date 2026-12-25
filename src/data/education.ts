@@ -55,7 +55,7 @@ export const educationList: EducationItem[] = [
     period: 'Admitido · Proyección',
     status: 'projected',
     statusLabel: 'Proyección académica',
-    note: 'Admitido al programa. No cursada ni finalizada.',
+    note: 'Admitido al programa · Primer semestre.',
   },
   {
     id: 'bachiller-tecnico',
