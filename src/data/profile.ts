@@ -61,7 +61,7 @@ export const profile: ProfileData = {
     {
       name: 'Inglés',
       status: 'Intermedio',
-      detail: 'Comprensión lectora en desarrollo y contenido audiovisual con subtítulos.',
+      detail: 'Lectura técnica intermedia y comprensión de contenido audiovisual con subtítulos, en práctica continua.',
     },
   ],
   aboutParagraphs: [
