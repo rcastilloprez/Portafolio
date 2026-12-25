@@ -10,12 +10,17 @@ export type SkillCategoryId =
   | 'infraestructura'
   | 'herramientas';
 
+export interface SkillSubItem {
+  name: string;
+  icon?: TechIconKey;
+}
+
 export interface SkillItem {
   name: string;
   icon: TechIconKey;
   category: Exclude<SkillCategoryId, 'all'>;
   provenance: SkillProvenance;
-  details?: string[];
+  details?: SkillSubItem[];
 }
 
 export const provenanceMeta: Record<SkillProvenance, { label: string }> = {
@@ -44,24 +49,42 @@ export const skills: SkillItem[] = [
   { name: 'C++', icon: 'cpp', category: 'lenguajes', provenance: 'academic' },
 
   // Software
-  { name: 'React', icon: 'react', category: 'software', provenance: 'project' },
+  {
+    name: 'React',
+    icon: 'react',
+    category: 'software',
+    provenance: 'project',
+    details: [
+      { name: 'Tailwind CSS', icon: 'tailwind' },
+      { name: 'React Router', icon: 'reactrouter' },
+      { name: 'TanStack Query', icon: 'tanstack' },
+      { name: 'Zustand', icon: 'zustand' },
+      { name: 'shadcn/ui', icon: 'shadcn' },
+    ],
+  },
   { name: 'Next.js', icon: 'nextjs', category: 'software', provenance: 'learning' },
-  { name: 'Tailwind CSS', icon: 'tailwind', category: 'software', provenance: 'project' },
-  { name: 'React Router', icon: 'reactrouter', category: 'software', provenance: 'project' },
-  { name: 'TanStack Query', icon: 'tanstack', category: 'software', provenance: 'project' },
-  { name: 'Zustand', icon: 'zustand', category: 'software', provenance: 'project' },
-  { name: 'shadcn/ui', icon: 'shadcn', category: 'software', provenance: 'project' },
-  { name: 'Node.js', icon: 'nodejs', category: 'software', provenance: 'project' },
-  { name: 'Express.js', icon: 'express', category: 'software', provenance: 'project' },
+  {
+    name: 'Node.js',
+    icon: 'nodejs',
+    category: 'software',
+    provenance: 'project',
+    details: [{ name: 'Express.js', icon: 'express' }],
+  },
   { name: 'PostgreSQL', icon: 'postgresql', category: 'software', provenance: 'project' },
-  { name: 'Aplicaciones Web', icon: 'web', category: 'software', provenance: 'project' },
-  { name: 'Diseño de Sistemas', icon: 'systems', category: 'software', provenance: 'academic' },
 
   // Datos y ML
-  { name: 'Ciencia de Datos', icon: 'datascience', category: 'datos', provenance: 'certified' },
-  { name: 'Pandas y Seaborn', icon: 'pandas', category: 'datos', provenance: 'certified' },
-  { name: 'Scikit-learn', icon: 'sklearn', category: 'datos', provenance: 'certified' },
-  { name: 'Oracle Analytics', icon: 'oracle', category: 'datos', provenance: 'certified' },
+  {
+    name: 'Ciencia de Datos',
+    icon: 'datascience',
+    category: 'datos',
+    provenance: 'certified',
+    details: [
+      { name: 'Pandas', icon: 'pandas' },
+      { name: 'Seaborn', icon: 'pandas' },
+      { name: 'Scikit-learn', icon: 'sklearn' },
+      { name: 'Oracle Analytics', icon: 'oracle' },
+    ],
+  },
 
   // Redes y Electrónica
   { name: 'Fundamentos de Redes', icon: 'networking', category: 'infraestructura', provenance: 'learning' },
@@ -71,14 +94,27 @@ export const skills: SkillItem[] = [
   // Herramientas
   { name: 'Git y GitHub', icon: 'git', category: 'herramientas', provenance: 'project' },
   { name: 'VS Code', icon: 'vscode', category: 'herramientas', provenance: 'project' },
-  { name: 'Figma', icon: 'figma', category: 'herramientas', provenance: 'project' },
-  { name: 'Google Stitch', icon: 'stitch', category: 'herramientas', provenance: 'project' },
+  {
+    name: 'Diseño UI',
+    icon: 'figma',
+    category: 'herramientas',
+    provenance: 'project',
+    details: [
+      { name: 'Figma', icon: 'figma' },
+      { name: 'Google Stitch', icon: 'stitch' },
+    ],
+  },
   {
     name: 'Microsoft Office',
     icon: 'microsoft',
     category: 'herramientas',
     provenance: 'project',
-    details: ['Excel', 'Word', 'PowerPoint', 'Access'],
+    details: [
+      { name: 'Excel' },
+      { name: 'Word' },
+      { name: 'PowerPoint' },
+      { name: 'Access' },
+    ],
   },
   { name: 'IA en Desarrollo', icon: 'ai', category: 'herramientas', provenance: 'project' },
 ];

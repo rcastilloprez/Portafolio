@@ -95,14 +95,15 @@ export function Skills() {
           </div>
         </div>
 
-        {/* Clean compact icon-driven tiles (with optional inline expansion for suites) */}
+        {/* Clean compact icon-driven tiles with expandable ecosystem cards */}
         <div
           role="tabpanel"
           className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 items-start"
         >
           {filteredSkills.map((skill) => {
             const key = `${skill.category}-${skill.name}`;
-            const hasDetails = Boolean(skill.details && skill.details.length > 0);
+            const details = skill.details ?? [];
+            const hasDetails = details.length > 0;
             const isExpanded = expandedSkill === key;
 
             const cardContent = (
@@ -111,23 +112,34 @@ export function Skills() {
                   <TechIcon name={skill.icon} className="w-8 h-8" />
                 </div>
 
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   <h3 className="font-display text-base font-semibold text-[var(--text-primary)] leading-tight">
                     {skill.name}
                   </h3>
-                  <div className="inline-flex items-center justify-center gap-1.5">
+
+                  <div className="flex flex-wrap items-center justify-center gap-1.5">
                     <span
                       className={`inline-block font-mono text-[11px] font-medium px-2 py-0.5 rounded border ${provenanceStyles[skill.provenance]}`}
                     >
                       {provenanceMeta[skill.provenance].label}
                     </span>
+
                     {hasDetails && (
-                      <ChevronDown
-                        className={`w-3.5 h-3.5 text-[var(--text-muted)] transition-transform duration-200 ${
-                          isExpanded ? 'rotate-180 text-[var(--accent)]' : ''
+                      <span
+                        className={`inline-flex items-center gap-0.5 font-mono text-[11px] font-medium px-1.5 py-0.5 rounded border transition-colors ${
+                          isExpanded
+                            ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)] group-hover:border-[var(--border-strong)] group-hover:text-[var(--text-primary)]'
                         }`}
-                        aria-hidden="true"
-                      />
+                      >
+                        <span>+{details.length}</span>
+                        <ChevronDown
+                          className={`w-3 h-3 transition-transform duration-200 ${
+                            isExpanded ? 'rotate-180' : ''
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </span>
                     )}
                   </div>
                 </div>
@@ -143,13 +155,14 @@ export function Skills() {
                         transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                         className="w-full overflow-hidden"
                       >
-                        <div className="pt-2.5 mt-1 border-t border-[var(--border-subtle)] flex flex-wrap justify-center gap-1.5">
-                          {skill.details!.map((item) => (
+                        <div className="pt-3 mt-0.5 border-t border-[var(--border-subtle)] flex flex-wrap justify-center gap-1.5">
+                          {details.map((item) => (
                             <span
-                              key={item}
-                              className="font-mono text-[11px] px-2 py-0.5 rounded bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-secondary)]"
+                              key={item.name}
+                              className="inline-flex items-center gap-1.5 font-mono text-[11px] px-2 py-1 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
                             >
-                              {item}
+                              {item.icon && <TechIcon name={item.icon} className="w-3.5 h-3.5 shrink-0" />}
+                              <span>{item.name}</span>
                             </span>
                           ))}
                         </div>
@@ -167,7 +180,11 @@ export function Skills() {
                   type="button"
                   onClick={() => setExpandedSkill(isExpanded ? null : key)}
                   aria-expanded={isExpanded}
-                  title={isExpanded ? 'Ocultar aplicaciones' : 'Ver aplicaciones incluidas'}
+                  title={
+                    isExpanded
+                      ? `Ocultar detalle de ${skill.name}`
+                      : `Desplegar ${details.length} herramientas de ${skill.name}`
+                  }
                   className={`group w-full rounded-xl border bg-[var(--bg-surface)] p-5 hover:-translate-y-0.5 transition-all flex flex-col items-center text-center gap-3.5 cursor-pointer ${
                     isExpanded
                       ? 'border-[var(--accent)] shadow-xs'
