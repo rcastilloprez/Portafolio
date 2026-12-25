@@ -10,6 +10,7 @@ import {
   Mail,
   MapPin,
   Send,
+  Zap,
 } from 'lucide-react';
 import { profile } from '../../data/profile';
 import { MotionReveal } from '../ui/MotionReveal';
@@ -35,8 +36,40 @@ interface FormErrors {
 
 const CONTACT_ENDPOINT = import.meta.env.VITE_CONTACT_ENDPOINT as string | undefined;
 
+interface QuickTemplate {
+  id: string;
+  label: string;
+  subject: string;
+  message: string;
+}
+
+const QUICK_TEMPLATES: QuickTemplate[] = [
+  {
+    id: 'oportunidad',
+    label: 'Oportunidad laboral',
+    subject: 'Oportunidad laboral en desarrollo de software',
+    message:
+      'Hola Roberto, revisé tu portafolio y nos gustaría compartirte una oportunidad en nuestro equipo de tecnología. Quedo atento para contarte más sobre el rol y tu disponibilidad.',
+  },
+  {
+    id: 'entrevista',
+    label: 'Entrevista técnica',
+    subject: 'Invitación a entrevista técnica',
+    message:
+      'Hola Roberto, nos interesó tu perfil y tu proyecto A&C Soluciones. ¿Qué disponibilidad tendrías esta semana para agendar una breve entrevista?',
+  },
+  {
+    id: 'proyecto',
+    label: 'Proyecto o colaboración',
+    subject: 'Consulta sobre proyecto o colaboración',
+    message:
+      'Hola Roberto, me gustaría conversar contigo sobre un proyecto tecnológico en el que podrías colaborar. Si te interesa, cuéntame cuándo podemos hablar.',
+  },
+];
+
 export function Contact({ onOpenCv }: ContactProps) {
   const [copied, setCopied] = useState(false);
+  const [activeTemplateId, setActiveTemplateId] = useState<string | null>(null);
   const [form, setForm] = useState<FormState>({
     name: '',
     email: '',
@@ -117,6 +150,20 @@ export function Contact({ onOpenCv }: ContactProps) {
 
     window.location.href = mailtoUrl;
     setStatus('mailto');
+  };
+
+  const applyTemplate = (tpl: QuickTemplate) => {
+    setActiveTemplateId(tpl.id);
+    setForm((prev) => ({
+      ...prev,
+      subject: tpl.subject,
+      message: tpl.message,
+    }));
+    setErrors((prev) => ({
+      ...prev,
+      subject: undefined,
+      message: undefined,
+    }));
   };
 
   return (
@@ -277,6 +324,34 @@ export function Contact({ onOpenCv }: ContactProps) {
                     ? 'El mensaje se enviará directamente a mi bandeja de entrada.'
                     : 'Al completar el formulario se preparará el mensaje en tu cliente de correo hacia rcastilloprez@gmail.com.'}
                 </p>
+              </div>
+
+              {/* Subtle quick-fill template chips */}
+              <div className="space-y-2">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                  <Zap className="w-3 h-3 text-[var(--accent)]" />
+                  <span>Plantillas rápidas (opcional)</span>
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {QUICK_TEMPLATES.map((tpl) => {
+                    const selected = activeTemplateId === tpl.id;
+                    return (
+                      <button
+                        key={tpl.id}
+                        type="button"
+                        onClick={() => applyTemplate(tpl)}
+                        aria-pressed={selected}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                          selected
+                            ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
+                        }`}
+                      >
+                        {tpl.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
