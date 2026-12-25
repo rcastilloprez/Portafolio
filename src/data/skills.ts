@@ -45,6 +45,7 @@ export const skills: SkillItem[] = [
 
   // Software
   { name: 'React', icon: 'react', category: 'software', provenance: 'project' },
+  { name: 'Next.js', icon: 'nextjs', category: 'software', provenance: 'learning' },
   { name: 'Tailwind CSS', icon: 'tailwind', category: 'software', provenance: 'project' },
   { name: 'React Router', icon: 'reactrouter', category: 'software', provenance: 'project' },
   { name: 'TanStack Query', icon: 'tanstack', category: 'software', provenance: 'project' },

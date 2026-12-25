@@ -17,6 +17,7 @@ export type TechIconKey =
   | 'c'
   | 'cpp'
   | 'react'
+  | 'nextjs'
   | 'tailwind'
   | 'reactrouter'
   | 'tanstack'
@@ -142,6 +143,22 @@ export function TechIcon({ name, className = 'w-6 h-6' }: TechIconProps) {
             <ellipse cx="16" cy="16" rx="11.5" ry="4.6" transform="rotate(60 16 16)" />
             <ellipse cx="16" cy="16" rx="11.5" ry="4.6" transform="rotate(120 16 16)" />
           </g>
+        </svg>
+      );
+
+    case 'nextjs':
+      return (
+        <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <circle cx="16" cy="16" r="13" fill="currentColor" className="text-[var(--text-primary)]" />
+          <path
+            d="M11.5 22V10.5l10.2 12.8M20.5 10.5v7"
+            fill="none"
+            stroke="currentColor"
+            className="text-[var(--bg-canvas)]"
+            strokeWidth="2.3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       );
 
