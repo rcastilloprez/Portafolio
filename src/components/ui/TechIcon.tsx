@@ -17,6 +17,11 @@ export type TechIconKey =
   | 'c'
   | 'cpp'
   | 'react'
+  | 'tailwind'
+  | 'reactrouter'
+  | 'tanstack'
+  | 'zustand'
+  | 'shadcn'
   | 'nodejs'
   | 'express'
   | 'postgresql'
@@ -137,6 +142,75 @@ export function TechIcon({ name, className = 'w-6 h-6' }: TechIconProps) {
             <ellipse cx="16" cy="16" rx="11.5" ry="4.6" transform="rotate(60 16 16)" />
             <ellipse cx="16" cy="16" rx="11.5" ry="4.6" transform="rotate(120 16 16)" />
           </g>
+        </svg>
+      );
+
+    case 'tailwind':
+      return (
+        <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <path
+            d="M16 9c-3.7 0-6 1.8-7 5.5 1.4-1.8 3-2.5 4.9-2 1.1.3 1.8 1 2.7 1.9 1.4 1.4 3 3.1 6.4 3.1 3.7 0 6-1.8 7-5.5-1.4 1.8-3 2.5-4.9 2-1.1-.3-1.8-1-2.7-1.9C21 10.7 19.4 9 16 9zm-7 8.5c-3.7 0-6 1.8-7 5.5 1.4-1.8 3-2.5 4.9-2 1.1.3 1.8 1 2.7 1.9 1.4 1.4 3 3.1 6.4 3.1 3.7 0 6-1.8 7-5.5-1.4 1.8-3 2.5-4.9 2-1.1-.3-1.8-1-2.7-1.9-1.4-1.4-3-3.1-6.4-3.1z"
+            fill="#06B6D4"
+          />
+        </svg>
+      );
+
+    case 'reactrouter':
+      return (
+        <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <circle cx="9" cy="21" r="3" fill="#CA4245" />
+          <circle cx="23" cy="21" r="3" fill="#CA4245" />
+          <circle cx="16" cy="11" r="3" fill="#CA4245" />
+          <path
+            d="M11 19l3.5-5.5M21 19l-3.5-5.5"
+            stroke="#CA4245"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+
+    case 'tanstack':
+      return (
+        <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <rect width="32" height="32" rx="6" fill="#FF4154" fillOpacity="0.14" />
+          <circle cx="16" cy="16" r="9.5" fill="none" stroke="#FF4154" strokeWidth="2.4" />
+          <path
+            d="M12.5 15.5l2.5 2.5 5-5.5"
+            fill="none"
+            stroke="#EF4444"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <circle cx="23.5" cy="9.5" r="2.5" fill="#F59E0B" />
+        </svg>
+      );
+
+    case 'zustand':
+      return (
+        <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <circle cx="9.5" cy="10.5" r="3.5" fill="#78350F" />
+          <circle cx="22.5" cy="10.5" r="3.5" fill="#78350F" />
+          <circle cx="16" cy="17" r="9" fill="#92400E" />
+          <ellipse cx="16" cy="19.8" rx="4.2" ry="3" fill="#FDE68A" />
+          <circle cx="12.8" cy="15" r="1.2" fill="#FFFFFF" />
+          <circle cx="19.2" cy="15" r="1.2" fill="#FFFFFF" />
+          <circle cx="16" cy="18.6" r="1.2" fill="#451A03" />
+        </svg>
+      );
+
+    case 'shadcn':
+      return (
+        <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <rect width="32" height="32" rx="6" fill="currentColor" className="text-[var(--text-primary)]" />
+          <path
+            d="M21 15L15 21M22 9L9 22"
+            stroke="currentColor"
+            className="text-[var(--bg-canvas)]"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+          />
         </svg>
       );
 
