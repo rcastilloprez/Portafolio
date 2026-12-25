@@ -131,12 +131,12 @@ export function Navbar({
         </div>
       </div>
 
-      {/* Mobile / tablet navigation drawer */}
+      {/* Mobile / tablet navigation drawer (absolute overlay so it never shifts page flow) */}
       {mobileOpen && (
         <nav
           id="mobile-nav-panel"
           aria-label="Navegación móvil"
-          className="lg:hidden border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-4 space-y-1 shadow-lg"
+          className="lg:hidden absolute top-full left-0 right-0 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-4 space-y-1 shadow-xl"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.id;

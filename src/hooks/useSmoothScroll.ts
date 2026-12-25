@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-const HEADER_OFFSET = 72;
+const HEADER_OFFSET = 64;
 
 // Velvety ease-in-out curve for calm acceleration and soft landing
 function easeInOutQuart(t: number): number {
@@ -8,6 +8,19 @@ function easeInOutQuart(t: number): number {
 }
 
 let cancelActiveScroll: (() => void) | null = null;
+
+function computeTargetY(target: HTMLElement): number {
+  if (target.id === 'inicio') return 0;
+  const currentScroll = window.scrollY || document.documentElement.scrollTop;
+  const maxScroll = Math.max(
+    0,
+    document.documentElement.scrollHeight - window.innerHeight
+  );
+  return Math.min(
+    maxScroll,
+    Math.max(0, target.getBoundingClientRect().top + currentScroll - HEADER_OFFSET)
+  );
+}
 
 export function smoothScrollToElement(target: HTMLElement | null) {
   if (!target) return;
@@ -18,23 +31,13 @@ export function smoothScrollToElement(target: HTMLElement | null) {
   }
 
   const startY = window.scrollY || document.documentElement.scrollTop;
-  const maxScroll = Math.max(
-    0,
-    document.documentElement.scrollHeight - window.innerHeight
-  );
-  const rawTargetY =
-    target.id === 'inicio'
-      ? 0
-      : Math.min(
-          maxScroll,
-          Math.max(0, target.getBoundingClientRect().top + startY - HEADER_OFFSET)
-        );
+  const initialTargetY = computeTargetY(target);
+  const initialDistance = initialTargetY - startY;
 
-  const distance = rawTargetY - startY;
-  if (Math.abs(distance) < 2) return;
+  if (Math.abs(initialDistance) < 2) return;
 
   // Calm, smooth duration scaling with distance (850ms to 1350ms)
-  const duration = Math.min(1350, Math.max(850, Math.abs(distance) * 0.52));
+  const duration = Math.min(1350, Math.max(850, Math.abs(initialDistance) * 0.52));
   const startTime = performance.now();
 
   let rafId = 0;
@@ -63,7 +66,8 @@ export function smoothScrollToElement(target: HTMLElement | null) {
     const elapsed = now - startTime;
     const progress = Math.min(1, elapsed / duration);
     const eased = easeInOutQuart(progress);
-    const nextY = startY + distance * eased;
+    const liveTargetY = computeTargetY(target);
+    const nextY = startY + (liveTargetY - startY) * eased;
 
     window.scrollTo({ top: nextY, left: 0, behavior: 'instant' as ScrollBehavior });
 
