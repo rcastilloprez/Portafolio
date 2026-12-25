@@ -15,6 +15,7 @@ export interface SkillItem {
   icon: TechIconKey;
   category: Exclude<SkillCategoryId, 'all'>;
   provenance: SkillProvenance;
+  details?: string[];
 }
 
 export const provenanceMeta: Record<SkillProvenance, { label: string }> = {
@@ -65,6 +66,12 @@ export const skills: SkillItem[] = [
   { name: 'VS Code', icon: 'vscode', category: 'herramientas', provenance: 'project' },
   { name: 'Figma', icon: 'figma', category: 'herramientas', provenance: 'project' },
   { name: 'Google Stitch', icon: 'stitch', category: 'herramientas', provenance: 'project' },
-  { name: 'Suite de Microsoft', icon: 'microsoft', category: 'herramientas', provenance: 'project' },
+  {
+    name: 'Microsoft Office',
+    icon: 'microsoft',
+    category: 'herramientas',
+    provenance: 'project',
+    details: ['Excel', 'Word', 'PowerPoint', 'Access'],
+  },
   { name: 'IA en Desarrollo', icon: 'ai', category: 'herramientas', provenance: 'project' },
 ];

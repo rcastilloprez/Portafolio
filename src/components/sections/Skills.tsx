@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   provenanceMeta,
   skillCategories,
@@ -30,6 +32,8 @@ const provenanceDot: Record<SkillProvenance, string> = {
 
 export function Skills() {
   const [selectedCategory, setSelectedCategory] = useState<SkillCategoryId>('all');
+  const [expandedSkill, setExpandedSkill] = useState<string | null>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   const filteredSkills =
     selectedCategory === 'all'
@@ -91,32 +95,99 @@ export function Skills() {
           </div>
         </div>
 
-        {/* Clean compact icon-driven tiles (no verbose descriptions!) */}
+        {/* Clean compact icon-driven tiles (with optional inline expansion for suites) */}
         <div
           role="tabpanel"
-          className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5"
+          className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 items-start"
         >
-          {filteredSkills.map((skill) => (
-            <div
-              key={`${skill.category}-${skill.name}`}
-              className="group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 hover:border-[var(--border-strong)] hover:-translate-y-0.5 transition-all flex flex-col items-center text-center gap-3.5"
-            >
-              <div className="w-14 h-14 rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] flex items-center justify-center group-hover:border-[var(--accent-border)] transition-colors">
-                <TechIcon name={skill.icon} className="w-8 h-8" />
-              </div>
+          {filteredSkills.map((skill) => {
+            const key = `${skill.category}-${skill.name}`;
+            const hasDetails = Boolean(skill.details && skill.details.length > 0);
+            const isExpanded = expandedSkill === key;
 
-              <div className="space-y-1.5">
-                <h3 className="font-display text-base font-semibold text-[var(--text-primary)] leading-tight">
-                  {skill.name}
-                </h3>
-                <span
-                  className={`inline-block font-mono text-[11px] font-medium px-2 py-0.5 rounded border ${provenanceStyles[skill.provenance]}`}
+            const cardContent = (
+              <>
+                <div className="w-14 h-14 rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] flex items-center justify-center group-hover:border-[var(--accent-border)] transition-colors">
+                  <TechIcon name={skill.icon} className="w-8 h-8" />
+                </div>
+
+                <div className="space-y-1.5">
+                  <h3 className="font-display text-base font-semibold text-[var(--text-primary)] leading-tight">
+                    {skill.name}
+                  </h3>
+                  <div className="inline-flex items-center justify-center gap-1.5">
+                    <span
+                      className={`inline-block font-mono text-[11px] font-medium px-2 py-0.5 rounded border ${provenanceStyles[skill.provenance]}`}
+                    >
+                      {provenanceMeta[skill.provenance].label}
+                    </span>
+                    {hasDetails && (
+                      <ChevronDown
+                        className={`w-3.5 h-3.5 text-[var(--text-muted)] transition-transform duration-200 ${
+                          isExpanded ? 'rotate-180 text-[var(--accent)]' : ''
+                        }`}
+                        aria-hidden="true"
+                      />
+                    )}
+                  </div>
+                </div>
+
+                {hasDetails && (
+                  <AnimatePresence initial={false}>
+                    {isExpanded && (
+                      <motion.div
+                        key="details"
+                        initial={prefersReducedMotion ? false : { height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={prefersReducedMotion ? undefined : { height: 0, opacity: 0 }}
+                        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                        className="w-full overflow-hidden"
+                      >
+                        <div className="pt-2.5 mt-1 border-t border-[var(--border-subtle)] flex flex-wrap justify-center gap-1.5">
+                          {skill.details!.map((item) => (
+                            <span
+                              key={item}
+                              className="font-mono text-[11px] px-2 py-0.5 rounded bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-secondary)]"
+                            >
+                              {item}
+                            </span>
+                          ))}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                )}
+              </>
+            );
+
+            if (hasDetails) {
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setExpandedSkill(isExpanded ? null : key)}
+                  aria-expanded={isExpanded}
+                  title={isExpanded ? 'Ocultar aplicaciones' : 'Ver aplicaciones incluidas'}
+                  className={`group w-full rounded-xl border bg-[var(--bg-surface)] p-5 hover:-translate-y-0.5 transition-all flex flex-col items-center text-center gap-3.5 cursor-pointer ${
+                    isExpanded
+                      ? 'border-[var(--accent)] shadow-xs'
+                      : 'border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
+                  }`}
                 >
-                  {provenanceMeta[skill.provenance].label}
-                </span>
+                  {cardContent}
+                </button>
+              );
+            }
+
+            return (
+              <div
+                key={key}
+                className="group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 hover:border-[var(--border-strong)] hover:-translate-y-0.5 transition-all flex flex-col items-center text-center gap-3.5"
+              >
+                {cardContent}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>
