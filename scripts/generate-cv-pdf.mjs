@@ -87,7 +87,7 @@ function addParagraph(text, maxChars = 94, size = 9.3, indent = 0) {
 }
 
 // Header
-drawText('ROBERTO CARLOS CASTILLO PEREZ', MARGIN_L, y, 'F2', 18, [0.07, 0.08, 0.1]);
+drawText('ROBERTO CARLOS CASTILLO PÉREZ', MARGIN_L, y, 'F2', 18, [0.07, 0.08, 0.1]);
 y -= 17;
 drawText('Tecnólogo en Desarrollo de Software · Estudiante de Electrónica', MARGIN_L, y, 'F2', 10.5, [0.11, 0.31, 0.85]);
 y -= 14;

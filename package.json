@@ -2,7 +2,7 @@
   "name": "portafolio-roberto-castillo",
   "private": true,
   "version": "1.0.0",
-  "description": "Portafolio web profesional de Roberto Carlos Castillo Perez — Tecnólogo en Desarrollo de Software",
+  "description": "Portafolio web profesional de Roberto Carlos Castillo Pérez — Tecnólogo en Desarrollo de Software",
   "type": "module",
   "scripts": {
     "dev": "vite",

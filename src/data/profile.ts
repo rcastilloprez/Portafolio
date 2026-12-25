@@ -34,7 +34,7 @@ export interface ProfileData {
 }
 
 export const profile: ProfileData = {
-  fullName: 'Roberto Carlos Castillo Perez',
+  fullName: 'Roberto Carlos Castillo Pérez',
   shortName: 'Roberto Castillo',
   monogram: 'RC',
   roleTitle: 'Tecnólogo en Desarrollo de Software',

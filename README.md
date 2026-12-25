@@ -1,4 +1,4 @@
-# Portafolio Profesional — Roberto Carlos Castillo Perez
+# Portafolio Profesional — Roberto Carlos Castillo Pérez
 
 Portafolio web personal desarrollado con **React**, **TypeScript**, **Vite**, **Tailwind CSS** y **Framer Motion**, diseñado con una arquitectura escalable basada en datos tipados.
 
