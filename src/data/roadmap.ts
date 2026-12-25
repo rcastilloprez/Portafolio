@@ -19,14 +19,14 @@ export const timelineMilestones: TimelineMilestone[] = [
   },
   {
     period: 'Formación complementaria',
-    title: 'Alura (326 h) y Cisco Redes',
-    detail: 'Ciencia de Datos, Machine Learning en Python y fundamentos de redes.',
+    title: 'Ciencia de Datos y Machine Learning — Alura (326 h)',
+    detail: 'Programa completado en análisis de datos, Pandas, Seaborn, Scikit-learn y Oracle Analytics.',
     type: 'completed',
   },
   {
-    period: 'Marzo 2026',
-    title: 'Inicio en Productos Electrónicos — SENA',
-    detail: 'Ampliación del perfil hacia electrónica y sistemas físicos.',
+    period: 'En curso',
+    title: 'Productos Electrónicos (SENA) y Redes (Cisco)',
+    detail: 'Ampliación activa del perfil hacia electrónica, hardware y fundamentos de redes.',
     type: 'active',
   },
   {
