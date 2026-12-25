@@ -94,23 +94,23 @@ export function Skills() {
         {/* Clean compact icon-driven tiles (no verbose descriptions!) */}
         <div
           role="tabpanel"
-          className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"
+          className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5"
         >
           {filteredSkills.map((skill) => (
             <div
               key={`${skill.category}-${skill.name}`}
-              className="group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 hover:border-[var(--border-strong)] hover:-translate-y-0.5 transition-all flex flex-col items-center text-center gap-3"
+              className="group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 hover:border-[var(--border-strong)] hover:-translate-y-0.5 transition-all flex flex-col items-center text-center gap-3.5"
             >
-              <div className="w-11 h-11 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] flex items-center justify-center group-hover:border-[var(--accent-border)] transition-colors">
-                <TechIcon name={skill.icon} className="w-6 h-6" />
+              <div className="w-14 h-14 rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] flex items-center justify-center group-hover:border-[var(--accent-border)] transition-colors">
+                <TechIcon name={skill.icon} className="w-8 h-8" />
               </div>
 
               <div className="space-y-1.5">
-                <h3 className="text-sm font-semibold text-[var(--text-primary)] leading-tight">
+                <h3 className="font-display text-base font-semibold text-[var(--text-primary)] leading-tight">
                   {skill.name}
                 </h3>
                 <span
-                  className={`inline-block font-mono text-[10px] font-medium px-2 py-0.5 rounded border ${provenanceStyles[skill.provenance]}`}
+                  className={`inline-block font-mono text-[11px] font-medium px-2 py-0.5 rounded border ${provenanceStyles[skill.provenance]}`}
                 >
                   {provenanceMeta[skill.provenance].label}
                 </span>
