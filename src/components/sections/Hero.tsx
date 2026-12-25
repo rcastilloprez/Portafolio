@@ -36,8 +36,8 @@ export function Hero({ onOpenCv }: HeroProps) {
         className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-[var(--bg-canvas)]/70 to-[var(--bg-canvas)]"
       />
 
-      <div className="relative max-w-6xl mx-auto px-5 sm:px-8 pt-8 pb-14 sm:pt-14 sm:pb-20 lg:pt-20 lg:pb-24">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center">
+      <div className="relative max-w-6xl mx-auto px-5 sm:px-8 pt-10 pb-14 sm:pt-14 sm:pb-20 lg:pt-20 lg:pb-24">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Left column: concise presentation */}
           <div className="lg:col-span-8 space-y-5 sm:space-y-6">
             <motion.div
@@ -68,6 +68,26 @@ export function Hero({ onOpenCv }: HeroProps) {
               >
                 {profile.fullName}
               </h1>
+            </motion.div>
+
+            {/* Mobile-only portrait positioned right after the name */}
+            <motion.div
+              {...fadeProps(0.1)}
+              className="lg:hidden flex justify-center py-1"
+            >
+              <figure className="w-40 sm:w-48 p-1.5 sm:p-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-sm">
+                <div className="rounded-xl overflow-hidden bg-white border border-[var(--border-subtle)]">
+                  <img
+                    src={profile.photo}
+                    alt={`Fotografía profesional de ${profile.fullName}`}
+                    width={240}
+                    height={300}
+                    loading="eager"
+                    decoding="async"
+                    className="w-full aspect-[4/5] object-cover object-top block"
+                  />
+                </div>
+              </figure>
             </motion.div>
 
             <motion.p
@@ -141,12 +161,12 @@ export function Hero({ onOpenCv }: HeroProps) {
             </motion.div>
           </div>
 
-          {/* Portrait: appears first on mobile/tablet, stays on the right on desktop */}
+          {/* Desktop portrait: right column unchanged */}
           <motion.div
-            {...fadeProps(0.1)}
-            className="order-first lg:order-last lg:col-span-4 flex justify-center lg:justify-end"
+            {...fadeProps(0.14)}
+            className="hidden lg:flex lg:col-span-4 justify-end"
           >
-            <figure className="w-36 sm:w-44 lg:w-64 p-1.5 sm:p-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-sm">
+            <figure className="w-64 p-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-sm">
               <div className="rounded-xl overflow-hidden bg-white border border-[var(--border-subtle)]">
                 <img
                   src={profile.photo}
