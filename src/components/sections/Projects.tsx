@@ -49,7 +49,7 @@ export function Projects() {
             {/* Header bar */}
             <div className="px-6 py-4 border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)]/60 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <span className="font-mono text-xs font-semibold px-2.5 py-0.5 rounded bg-[var(--accent-solid)] text-white">
+                <span className="font-mono text-xs font-semibold px-2.5 py-0.5 rounded bg-[var(--accent-solid)] text-white whitespace-nowrap shrink-0">
                   {featured.code}
                 </span>
                 <span className="font-mono text-xs text-[var(--text-muted)]">
