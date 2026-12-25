@@ -136,12 +136,16 @@ export function Contact({ onOpenCv }: ContactProps) {
     }
 
     // Functional direct mailto composition when no external form endpoint is configured
+    const trimmedMessage = form.message.trim();
+    const startsWithGreeting = /^(hola|buen[oa]s|estimad[oa]|cordial|saludos)/i.test(
+      trimmedMessage
+    );
+
     const bodyText = [
-      `Hola Roberto Carlos,`,
-      ``,
-      form.message.trim(),
-      ``,
-      `---`,
+      ...(startsWithGreeting ? [] : ['Hola Roberto Carlos,', '']),
+      trimmedMessage,
+      '',
+      '---',
       `Enviado por: ${form.name.trim()} (${form.email.trim()})`,
     ].join('\n');
 
