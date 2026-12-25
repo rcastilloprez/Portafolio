@@ -44,23 +44,17 @@ export function LiveSitePreview({
 
   return (
     <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] overflow-hidden shadow-xs">
-      {/* Minimalist browser chrome bar */}
+      {/* Minimalist preview bar */}
       <div
         className={`px-3.5 py-2.5 bg-[var(--bg-subtle)]/80 flex items-center justify-between gap-3 ${
           collapsed ? '' : 'border-b border-[var(--border-subtle)]'
         }`}
       >
-        <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
-          <span className="w-2.5 h-2.5 rounded-full bg-[var(--border-strong)]" />
-          <span className="w-2.5 h-2.5 rounded-full bg-[var(--border-strong)]" />
-          <span className="w-2.5 h-2.5 rounded-full bg-[var(--border-strong)]" />
-        </div>
-
         <a
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className="min-w-0 flex-1 max-w-md px-3 py-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent)] transition-colors flex items-center justify-center gap-1.5 text-[11px] font-mono text-[var(--text-muted)] hover:text-[var(--accent)]"
+          className="min-w-0 flex-1 max-w-md px-3 py-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent)] transition-colors flex items-center gap-1.5 text-[11px] font-mono text-[var(--text-muted)] hover:text-[var(--accent)]"
         >
           <Globe className="w-3 h-3 text-[var(--teal)] shrink-0" />
           <span className="truncate">{displayHost}</span>
