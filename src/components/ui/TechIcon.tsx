@@ -40,7 +40,11 @@ export type TechIconKey =
   | 'ai'
   | 'figma'
   | 'stitch'
-  | 'microsoft';
+  | 'microsoft'
+  | 'excel'
+  | 'word'
+  | 'powerpoint'
+  | 'access';
 
 interface TechIconProps {
   name: TechIconKey;
@@ -368,6 +372,64 @@ export function TechIcon({ name, className = 'w-6 h-6' }: TechIconProps) {
           <rect x="17" y="5" width="10" height="10" rx="1.2" fill="#7FBA00" />
           <rect x="5" y="17" width="10" height="10" rx="1.2" fill="#00A4EF" />
           <rect x="17" y="17" width="10" height="10" rx="1.2" fill="#FFB900" />
+        </svg>
+      );
+
+    case 'excel':
+      return (
+        <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <rect x="4" y="4" width="24" height="24" rx="5" fill="#107C41" />
+          <path
+            d="M11 10.5L21 21.5M21 10.5L11 21.5"
+            stroke="#FFFFFF"
+            strokeWidth="3.2"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+
+    case 'word':
+      return (
+        <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <rect x="4" y="4" width="24" height="24" rx="5" fill="#185ABD" />
+          <path
+            d="M9.5 11L12.5 21.5L16 13.5L19.5 21.5L22.5 11"
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth="2.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+
+    case 'powerpoint':
+      return (
+        <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <rect x="4" y="4" width="24" height="24" rx="5" fill="#C43E1C" />
+          <path
+            d="M12.5 21.5V10.5H17.2C19.6 10.5 21 11.9 21 14C21 16.1 19.6 17.5 17.2 17.5H12.5"
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+
+    case 'access':
+      return (
+        <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <rect x="4" y="4" width="24" height="24" rx="5" fill="#A4373A" />
+          <path
+            d="M10.5 21.5L16 10.5L21.5 21.5M12.5 18H19.5"
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth="2.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       );
 
