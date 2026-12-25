@@ -20,6 +20,7 @@ export interface ProjectItem {
   repoUrl: string;
   liveUrl?: string;
   previewImage?: string;
+  previewImageMobile?: string;
   stack: string[];
   problem: string;
   features: string[];
@@ -38,6 +39,7 @@ export const projects: ProjectItem[] = [
     repoUrl: 'https://github.com/FiveDevCode/A-C-Soluciones',
     liveUrl: 'https://a-c-soluciones.vercel.app/',
     previewImage: '/ac-soluciones-preview.png',
+    previewImageMobile: '/ac-soluciones-preview-mobile.png',
     stack: ['React', 'Node.js', 'PostgreSQL'],
     problem:
       'Centraliza las solicitudes de clientes, la asignación de técnicos, el control de herramientas y los permisos por rol en una sola plataforma web.',

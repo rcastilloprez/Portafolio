@@ -83,7 +83,7 @@ export function Projects() {
               </div>
             </div>
 
-            <div className="p-6 sm:p-8 space-y-7">
+            <div className="p-4 sm:p-8 space-y-7">
               {/* Title + Stack */}
               <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
                 <div className="space-y-2 max-w-2xl">
@@ -113,6 +113,7 @@ export function Projects() {
                   url={featured.liveUrl}
                   title={featured.name}
                   fallbackImage={featured.previewImage}
+                  mobileFallbackImage={featured.previewImageMobile}
                 />
               )}
 
