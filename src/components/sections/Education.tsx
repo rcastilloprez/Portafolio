@@ -132,7 +132,7 @@ export function Education() {
                   </div>
                 </div>
 
-                <div className="mt-auto pt-1 flex flex-wrap gap-1.5">
+                <div className="pt-1 flex flex-wrap gap-1.5">
                   {cert.topics.map((topic) => (
                     <span
                       key={topic}
