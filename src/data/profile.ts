@@ -65,7 +65,7 @@ export const profile: ProfileData = {
     },
   ],
   aboutParagraphs: [
-    'Soy Tecnólogo en Desarrollo de Software por la Universidad del Valle (sede Palmira) y actualmente curso Desarrollo de Productos Electrónicos en el SENA. Mi base inicial en contabilización comercial me dio orden analítico para entender procesos reales antes de llevarlos a código.',
+    'Soy Tecnólogo en Desarrollo de Software por la Universidad del Valle (sede Palmira) y actualmente curso el Tecnólogo en Desarrollo de Productos Electrónicos en el SENA. Mi base inicial en contabilización comercial me dio orden analítico para entender procesos reales antes de llevarlos a código.',
     'Busco mi primera oportunidad laboral en tecnología para aportar responsabilidad, criterio técnico y aprendizaje constante en un equipo donde pueda crecer hacia una carrera integral entre software, infraestructura, electrónica e ingeniería.',
   ],
   principles: [
