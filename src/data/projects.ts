@@ -40,7 +40,7 @@ export const projects: ProjectItem[] = [
     liveUrl: 'https://a-c-soluciones.vercel.app/',
     previewImage: '/ac-soluciones-preview.png',
     previewImageMobile: '/ac-soluciones-preview-mobile.png',
-    stack: ['React', 'Node.js', 'PostgreSQL'],
+    stack: ['React', 'Node.js', 'Express.js', 'PostgreSQL', 'Vercel', 'Render'],
     problem:
       'Centraliza las solicitudes de clientes, la asignación de técnicos, el control de herramientas y los permisos por rol en una sola plataforma web.',
     features: [
@@ -82,13 +82,13 @@ export const projects: ProjectItem[] = [
     architecture: [
       {
         layer: 'Frontend',
-        technology: 'React',
-        purpose: 'Interfaz modular con vistas según el rol.',
+        technology: 'React · Vercel',
+        purpose: 'Interfaz modular por roles, desplegada en Vercel.',
       },
       {
         layer: 'Backend',
-        technology: 'Node.js',
-        purpose: 'Lógica de negocio, roles y gestión de servicios.',
+        technology: 'Node.js & Express.js · Render',
+        purpose: 'API REST, lógica de negocio y control de roles en Render.',
       },
       {
         layer: 'Base de datos',

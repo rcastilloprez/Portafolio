@@ -17,6 +17,7 @@ export type TechIconKey =
   | 'cpp'
   | 'react'
   | 'nodejs'
+  | 'express'
   | 'postgresql'
   | 'web'
   | 'systems'
@@ -138,6 +139,26 @@ export function TechIcon({ name, className = 'w-6 h-6' }: TechIconProps) {
             fontWeight="700"
           >
             JS
+          </text>
+        </svg>
+      );
+
+    case 'express':
+      return (
+        <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <rect width="32" height="32" rx="6" fill="currentColor" className="text-[var(--text-primary)]" />
+          <text
+            x="16"
+            y="20"
+            textAnchor="middle"
+            fill="currentColor"
+            className="text-[var(--bg-canvas)]"
+            fontFamily="system-ui, -apple-system, sans-serif"
+            fontSize="12.5"
+            fontWeight="700"
+            letterSpacing="-0.5"
+          >
+            ex
           </text>
         </svg>
       );

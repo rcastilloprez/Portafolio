@@ -44,6 +44,7 @@ export const skills: SkillItem[] = [
   // Software
   { name: 'React', icon: 'react', category: 'software', provenance: 'project' },
   { name: 'Node.js', icon: 'nodejs', category: 'software', provenance: 'project' },
+  { name: 'Express.js', icon: 'express', category: 'software', provenance: 'project' },
   { name: 'PostgreSQL', icon: 'postgresql', category: 'software', provenance: 'project' },
   { name: 'Aplicaciones Web', icon: 'web', category: 'software', provenance: 'project' },
   { name: 'Diseño de Sistemas', icon: 'systems', category: 'software', provenance: 'academic' },
