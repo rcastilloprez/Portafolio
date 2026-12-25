@@ -32,7 +32,8 @@ export type TechIconKey =
   | 'vscode'
   | 'ai'
   | 'figma'
-  | 'stitch';
+  | 'stitch'
+  | 'microsoft';
 
 interface TechIconProps {
   name: TechIconKey;
@@ -254,6 +255,16 @@ export function TechIcon({ name, className = 'w-6 h-6' }: TechIconProps) {
             d="M22 17.5l1.2 3.1 3.1 1.2-3.1 1.2-1.2 3.1-1.2-3.1-3.1-1.2 3.1-1.2 1.2-3.1z"
             fill="#FBBC05"
           />
+        </svg>
+      );
+
+    case 'microsoft':
+      return (
+        <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <rect x="5" y="5" width="10" height="10" rx="1.2" fill="#F25022" />
+          <rect x="17" y="5" width="10" height="10" rx="1.2" fill="#7FBA00" />
+          <rect x="5" y="17" width="10" height="10" rx="1.2" fill="#00A4EF" />
+          <rect x="17" y="17" width="10" height="10" rx="1.2" fill="#FFB900" />
         </svg>
       );
 
