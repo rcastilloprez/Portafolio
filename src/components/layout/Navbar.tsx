@@ -1,0 +1,175 @@
+import { useState, useEffect } from 'react';
+import { FileText, Menu, X } from 'lucide-react';
+import { profile } from '../../data/profile';
+import type { Theme } from '../../hooks/useTheme';
+import { ThemeToggle } from '../ui/ThemeToggle';
+
+export interface NavItem {
+  id: string;
+  label: string;
+}
+
+export const NAV_ITEMS: NavItem[] = [
+  { id: 'sobre-mi', label: 'Sobre mí' },
+  { id: 'habilidades', label: 'Habilidades' },
+  { id: 'proyectos', label: 'Proyectos' },
+  { id: 'formacion', label: 'Formación' },
+  { id: 'trayectoria', label: 'Trayectoria' },
+  { id: 'contacto', label: 'Contacto' },
+];
+
+interface NavbarProps {
+  activeSection: string;
+  theme: Theme;
+  onToggleTheme: () => void;
+  onOpenCv: () => void;
+}
+
+export function Navbar({
+  activeSection,
+  theme,
+  onToggleTheme,
+  onOpenCv,
+}: NavbarProps) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen]);
+
+  return (
+    <header
+      className={`no-print sticky top-0 z-40 transition-all duration-200 ${
+        scrolled
+          ? 'bg-[var(--bg-canvas)]/90 backdrop-blur-md border-b border-[var(--border-subtle)]'
+          : 'bg-[var(--bg-canvas)]/70 backdrop-blur-sm border-b border-transparent'
+      }`}
+    >
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+        {/* Brand photo avatar + name */}
+        <a
+          href="#inicio"
+          className="inline-flex items-center gap-2.5 group"
+          aria-label={`Inicio — ${profile.fullName}`}
+        >
+          <span className="inline-flex items-center justify-center w-9 h-9 rounded-full overflow-hidden bg-white border border-[var(--border-strong)] group-hover:border-[var(--accent)] transition-colors shrink-0">
+            <img
+              src={profile.photo}
+              alt={profile.fullName}
+              width={36}
+              height={36}
+              className="w-full h-full object-cover object-top"
+            />
+          </span>
+          <span className="flex flex-col leading-tight">
+            <span className="font-display text-sm font-semibold text-[var(--text-primary)]">
+              {profile.shortName}
+            </span>
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+              Software · Sistemas
+            </span>
+          </span>
+        </a>
+
+        {/* Desktop navigation */}
+        <nav aria-label="Navegación principal" className="hidden lg:flex items-center gap-1">
+          {NAV_ITEMS.map((item) => {
+            const isActive = activeSection === item.id;
+            return (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                aria-current={isActive ? 'location' : undefined}
+                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                  isActive
+                    ? 'text-[var(--accent)] bg-[var(--accent-soft)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
+                }`}
+              >
+                {item.label}
+              </a>
+            );
+          })}
+        </nav>
+
+        {/* Actions */}
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenCv}
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap shrink-0 border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+          >
+            <FileText className="w-3.5 h-3.5" />
+            <span>Hoja de vida</span>
+          </button>
+
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-panel"
+            aria-label={mobileOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
+            className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] cursor-pointer"
+          >
+            {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile / tablet navigation drawer */}
+      {mobileOpen && (
+        <nav
+          id="mobile-nav-panel"
+          aria-label="Navegación móvil"
+          className="lg:hidden border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-4 space-y-1 shadow-lg"
+        >
+          {NAV_ITEMS.map((item) => {
+            const isActive = activeSection === item.id;
+            return (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                onClick={() => setMobileOpen(false)}
+                className={`block px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                  isActive
+                    ? 'text-[var(--accent)] bg-[var(--accent-soft)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
+                }`}
+              >
+                {item.label}
+              </a>
+            );
+          })}
+          <div className="pt-2 mt-2 border-t border-[var(--border-subtle)]">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                onOpenCv();
+              }}
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium bg-[var(--accent-solid)] text-white hover:bg-[var(--accent-solid-hover)] transition-colors cursor-pointer"
+            >
+              <FileText className="w-4 h-4" />
+              <span>Ver o descargar CV (PDF)</span>
+            </button>
+          </div>
+        </nav>
+      )}
+    </header>
+  );
+}

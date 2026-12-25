@@ -1,0 +1,64 @@
+import { useMemo, useState } from 'react';
+import { useActiveSection } from './hooks/useActiveSection';
+import { useSmoothScroll } from './hooks/useSmoothScroll';
+import { useTheme } from './hooks/useTheme';
+import { Navbar, NAV_ITEMS } from './components/layout/Navbar';
+import { Footer } from './components/layout/Footer';
+import { ScrollProgress } from './components/ui/ScrollProgress';
+import { Hero } from './components/sections/Hero';
+import { About } from './components/sections/About';
+import { Skills } from './components/sections/Skills';
+import { Projects } from './components/sections/Projects';
+import { Education } from './components/sections/Education';
+import { TimelineAndRoadmap } from './components/sections/TimelineAndRoadmap';
+import { Contact } from './components/sections/Contact';
+import { CvModal } from './components/cv/CvModal';
+
+export function App() {
+  const { theme, toggleTheme } = useTheme();
+  const [cvOpen, setCvOpen] = useState(false);
+  useSmoothScroll();
+
+  const sectionIds = useMemo(
+    () => ['inicio', ...NAV_ITEMS.map((item) => item.id)],
+    []
+  );
+  const activeSection = useActiveSection(sectionIds);
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      {/* Accessible skip navigation link */}
+      <a
+        href="#contenido-principal"
+        className="no-print sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[var(--accent)] focus:text-white focus:text-sm focus:font-semibold"
+      >
+        Saltar al contenido principal
+      </a>
+
+      <ScrollProgress />
+
+      <Navbar
+        activeSection={activeSection}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        onOpenCv={() => setCvOpen(true)}
+      />
+
+      <main id="contenido-principal" className="no-print flex-1">
+        <Hero onOpenCv={() => setCvOpen(true)} />
+        <About />
+        <Skills />
+        <Projects />
+        <Education />
+        <TimelineAndRoadmap />
+        <Contact onOpenCv={() => setCvOpen(true)} />
+      </main>
+
+      <Footer onOpenCv={() => setCvOpen(true)} />
+
+      <CvModal open={cvOpen} onClose={() => setCvOpen(false)} />
+    </div>
+  );
+}
+
+export default App;

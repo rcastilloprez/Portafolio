@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Roberto Carlos Castillo Perez | Tecnólogo en Desarrollo de Software</title>
+    <meta
+      name="description"
+      content="Portafolio profesional de Roberto Carlos Castillo Perez, Tecnólogo en Desarrollo de Software (Universidad del Valle) y estudiante de Desarrollo de Productos Electrónicos (SENA). Proyectos en React, Node.js, PostgreSQL, Ciencia de Datos y fundamentos de redes."
+    />
+    <meta
+      name="keywords"
+      content="Roberto Carlos Castillo Perez, portafolio, Tecnólogo en Desarrollo de Software, Universidad del Valle, React, Node.js, PostgreSQL, Java, Python, SENA, Valle del Cauca, Colombia"
+    />
+    <meta name="author" content="Roberto Carlos Castillo Perez" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0e13" media="(prefers-color-scheme: dark)" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:site_name" content="Roberto Carlos Castillo Perez" />
+    <meta
+      property="og:title"
+      content="Roberto Carlos Castillo Perez | Desarrollo de Software, Datos y Electrónica"
+    />
+    <meta
+      property="og:description"
+      content="Portafolio técnico de Roberto Carlos Castillo Perez: proyecto A&C Soluciones (React, Node.js, PostgreSQL), formación en Universidad del Valle y SENA, certificaciones Alura y Cisco."
+    />
+    <meta property="og:image" content="/og-image.svg" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Roberto Carlos Castillo Perez | Tecnólogo en Desarrollo de Software"
+    />
+    <meta
+      name="twitter:description"
+      content="Desarrollo web full-stack, bases de datos relacionales, análisis de datos y formación en electrónica."
+    />
+    <meta name="twitter:image" content="/og-image.svg" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+
+    <!-- Typography: Space Grotesk, IBM Plex Sans, IBM Plex Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Prevent theme flash on initial load -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('rc-portfolio-theme');
+          if (saved === 'dark') {
+            document.documentElement.classList.add('dark');
+            document.documentElement.style.colorScheme = 'dark';
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Roberto Carlos Castillo Perez",
+        "jobTitle": "Tecnólogo en Desarrollo de Software",
+        "email": "mailto:rcastilloprez@gmail.com",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Candelaria",
+          "addressRegion": "Valle del Cauca",
+          "addressCountry": "CO"
+        },
+        "alumniOf": [
+          {
+            "@type": "CollegeOrUniversity",
+            "name": "Universidad del Valle, sede Palmira"
+          }
+        ],
+        "sameAs": [
+          "https://github.com/rcastilloprez",
+          "https://www.linkedin.com/in/roberto-carlos-cast/"
+        ],
+        "knowsAbout": [
+          "Java",
+          "JavaScript",
+          "Python",
+          "C",
+          "C++",
+          "React",
+          "Node.js",
+          "PostgreSQL",
+          "Ciencia de Datos",
+          "Machine Learning",
+          "Fundamentos de Redes",
+          "Electrónica"
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

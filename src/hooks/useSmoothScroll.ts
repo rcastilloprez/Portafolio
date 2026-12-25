@@ -1,0 +1,107 @@
+import { useEffect } from 'react';
+
+const HEADER_OFFSET = 72;
+
+// Velvety ease-in-out curve for calm acceleration and soft landing
+function easeInOutQuart(t: number): number {
+  return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
+}
+
+let cancelActiveScroll: (() => void) | null = null;
+
+export function smoothScrollToElement(target: HTMLElement | null) {
+  if (!target) return;
+
+  if (cancelActiveScroll) {
+    cancelActiveScroll();
+    cancelActiveScroll = null;
+  }
+
+  const startY = window.scrollY || document.documentElement.scrollTop;
+  const maxScroll = Math.max(
+    0,
+    document.documentElement.scrollHeight - window.innerHeight
+  );
+  const rawTargetY =
+    target.id === 'inicio'
+      ? 0
+      : Math.min(
+          maxScroll,
+          Math.max(0, target.getBoundingClientRect().top + startY - HEADER_OFFSET)
+        );
+
+  const distance = rawTargetY - startY;
+  if (Math.abs(distance) < 2) return;
+
+  // Calm, smooth duration scaling with distance (850ms to 1350ms)
+  const duration = Math.min(1350, Math.max(850, Math.abs(distance) * 0.52));
+  const startTime = performance.now();
+
+  let rafId = 0;
+
+  const cleanup = () => {
+    window.removeEventListener('wheel', cancel);
+    window.removeEventListener('touchstart', cancel);
+    window.removeEventListener('keydown', cancel);
+    if (cancelActiveScroll === cancel) {
+      cancelActiveScroll = null;
+    }
+  };
+
+  const cancel = () => {
+    cancelAnimationFrame(rafId);
+    cleanup();
+  };
+
+  cancelActiveScroll = cancel;
+
+  window.addEventListener('wheel', cancel, { passive: true });
+  window.addEventListener('touchstart', cancel, { passive: true });
+  window.addEventListener('keydown', cancel, { passive: true });
+
+  const step = (now: number) => {
+    const elapsed = now - startTime;
+    const progress = Math.min(1, elapsed / duration);
+    const eased = easeInOutQuart(progress);
+    const nextY = startY + distance * eased;
+
+    window.scrollTo({ top: nextY, left: 0, behavior: 'instant' as ScrollBehavior });
+
+    if (progress < 1) {
+      rafId = requestAnimationFrame(step);
+    } else {
+      cleanup();
+    }
+  };
+
+  rafId = requestAnimationFrame(step);
+}
+
+export function useSmoothScroll() {
+  useEffect(() => {
+    const handleClick = (event: MouseEvent) => {
+      if (event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+      const anchor = (event.target as HTMLElement | null)?.closest('a[href^="#"]');
+      if (!anchor) return;
+
+      const href = anchor.getAttribute('href');
+      if (!href || href === '#') return;
+
+      const id = href.slice(1);
+      const target = document.getElementById(id);
+      if (!target) return;
+
+      event.preventDefault();
+      smoothScrollToElement(target);
+
+      if (window.location.hash !== href) {
+        window.history.replaceState(null, '', href);
+      }
+    };
+
+    document.addEventListener('click', handleClick, { capture: true });
+    return () => document.removeEventListener('click', handleClick, { capture: true });
+  }, []);
+}
