@@ -3,6 +3,7 @@ import {
   ArrowUpRight,
   CheckCircle2,
   Database,
+  ExternalLink,
   FolderGit2,
   FolderPlus,
   Layers,
@@ -11,6 +12,7 @@ import {
   Users,
 } from 'lucide-react';
 import { projects, type ProjectRoleDetail } from '../../data/projects';
+import { LiveSitePreview } from '../ui/LiveSitePreview';
 import { MotionReveal } from '../ui/MotionReveal';
 import { SectionHeader } from '../ui/SectionHeader';
 
@@ -55,16 +57,30 @@ export function Projects() {
                 </span>
               </div>
 
-              <a
-                href={featured.repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-medium border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
-              >
-                <FolderGit2 className="w-3.5 h-3.5" />
-                <span>Ver repositorio</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </a>
+              <div className="flex flex-wrap items-center gap-2">
+                {featured.liveUrl && (
+                  <a
+                    href={featured.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-[var(--accent-solid)] text-white hover:bg-[var(--accent-solid-hover)] transition-colors"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span>Ver sitio en vivo</span>
+                  </a>
+                )}
+
+                <a
+                  href={featured.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-medium border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+                >
+                  <FolderGit2 className="w-3.5 h-3.5" />
+                  <span>Ver repositorio</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </a>
+              </div>
             </div>
 
             <div className="p-6 sm:p-8 space-y-7">
@@ -90,6 +106,15 @@ export function Projects() {
                   ))}
                 </div>
               </div>
+
+              {/* Live clickable website preview */}
+              {featured.liveUrl && featured.previewImage && (
+                <LiveSitePreview
+                  url={featured.liveUrl}
+                  title={featured.name}
+                  fallbackImage={featured.previewImage}
+                />
+              )}
 
               {/* Features + Compact 3-tier Architecture */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
