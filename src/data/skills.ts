@@ -80,7 +80,7 @@ export const skills: SkillItem[] = [
     provenance: 'certified',
     details: [
       { name: 'Pandas', icon: 'pandas' },
-      { name: 'Seaborn', icon: 'pandas' },
+      { name: 'Seaborn', icon: 'seaborn' },
       { name: 'Scikit-learn', icon: 'sklearn' },
       { name: 'Oracle Analytics', icon: 'oracle' },
     ],

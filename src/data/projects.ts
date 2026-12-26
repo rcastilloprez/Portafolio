@@ -41,8 +41,8 @@ export const projects: ProjectItem[] = [
     domain: 'Servicios hidroeléctricos · Full-Stack',
     repoUrl: 'https://github.com/FiveDevCode/A-C-Soluciones',
     liveUrl: 'https://a-c-soluciones.vercel.app/',
-    previewImage: '/ac-soluciones-preview.png',
-    previewImageMobile: '/ac-soluciones-preview-mobile.png',
+    previewImage: '/ac-soluciones-preview.webp',
+    previewImageMobile: '/ac-soluciones-preview-mobile.webp',
     stack: ['React', 'Node.js', 'Express.js', 'PostgreSQL', 'Vercel', 'Render'],
     problem:
       'Centraliza las solicitudes de clientes, la asignación de técnicos, el control de herramientas y los permisos por rol en una sola plataforma web.',

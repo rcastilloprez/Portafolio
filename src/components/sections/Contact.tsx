@@ -170,6 +170,7 @@ export function Contact({ onOpenCv }: ContactProps) {
 
   const applyTemplate = (tpl: QuickTemplate) => {
     setActiveTemplateId(tpl.id);
+    setStatus('idle');
     if (subjectRef.current) subjectRef.current.value = tpl.subject;
     if (messageRef.current) messageRef.current.value = tpl.message;
     setErrors((prev) =>
@@ -181,6 +182,7 @@ export function Contact({ onOpenCv }: ContactProps) {
 
   const clearTemplate = () => {
     setActiveTemplateId(null);
+    setStatus('idle');
     if (subjectRef.current) subjectRef.current.value = '';
     if (messageRef.current) messageRef.current.value = '';
     setErrors((prev) =>

@@ -7,17 +7,12 @@ export interface LanguageProficiency {
 export interface ProfileData {
   fullName: string;
   shortName: string;
-  monogram: string;
   roleTitle: string;
   tagline: string;
   location: string;
-  regionShort: string;
-  age: number;
   availability: string;
   email: string;
   photo: string;
-  /** Campo opcional editable */
-  phone?: string;
   links: {
     github: string;
     linkedin: string;
@@ -30,23 +25,18 @@ export interface ProfileData {
     title: string;
     description: string;
   }[];
-  careerGoal: string;
 }
 
 export const profile: ProfileData = {
   fullName: 'Roberto Carlos Castillo Pérez',
   shortName: 'Roberto Castillo',
-  monogram: 'RC',
   roleTitle: 'Tecnólogo en Desarrollo de Software',
   tagline:
     'Desarrollo web full-stack, bases de datos y formación en electrónica orientados a construir sistemas confiables y bien estructurados.',
   location: 'Candelaria, Valle del Cauca, Colombia',
-  regionShort: 'Valle del Cauca, CO',
-  age: 23,
   availability: 'Disponible para primera oportunidad en tecnología',
   email: 'rcastilloprez@gmail.com',
-  photo: '/foto.jpeg',
-  phone: '',
+  photo: '/foto.webp',
   links: {
     github: 'https://github.com/rcastilloprez',
     linkedin: 'https://www.linkedin.com/in/roberto-carlos-cast/',
@@ -61,7 +51,8 @@ export const profile: ProfileData = {
     {
       name: 'Inglés',
       status: 'Intermedio',
-      detail: 'Lectura técnica intermedia y comprensión de contenido audiovisual con subtítulos, en práctica continua.',
+      detail:
+        'Lectura técnica intermedia y comprensión de contenido audiovisual con subtítulos, en práctica continua.',
     },
   ],
   aboutParagraphs: [
@@ -85,6 +76,4 @@ export const profile: ProfileData = {
       description: 'Interés por conectar software, redes, infraestructura y electrónica.',
     },
   ],
-  careerGoal:
-    'Integrar ingeniería de software, infraestructura tecnológica, electrónica e ingeniería eléctrica a lo largo de mi carrera.',
 };

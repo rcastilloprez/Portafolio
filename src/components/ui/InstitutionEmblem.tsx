@@ -18,7 +18,7 @@ const emblemMap: Record<EmblemKey, EmblemConfig> = {
     imgClass: 'w-full h-full object-contain',
   },
   colegio: {
-    src: '/emblemas/iensecan.png',
+    src: '/emblemas/iensecan.webp',
     bgClass: 'bg-white border-[var(--border-subtle)]',
     imgClass: 'w-full h-full object-contain',
   },

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FileText, Menu, X } from 'lucide-react';
 import { profile } from '../../data/profile';
 import type { Theme } from '../../hooks/useTheme';
@@ -33,6 +33,7 @@ export function Navbar({
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -46,18 +47,29 @@ export function Navbar({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setMobileOpen(false);
     };
+    const onPointerDown = (e: PointerEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setMobileOpen(false);
+      }
+    };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
   }, [mobileOpen]);
 
   return (
-    <header
-      className={`no-print sticky top-0 z-40 transition-all duration-200 ${
-        scrolled
-          ? 'bg-[var(--bg-canvas)]/90 backdrop-blur-md border-b border-[var(--border-subtle)]'
-          : 'bg-[var(--bg-canvas)]/70 backdrop-blur-sm border-b border-transparent'
-      }`}
-    >
+    <>
+      <header
+        ref={headerRef}
+        className={`no-print sticky top-0 z-40 transition-all duration-200 ${
+          scrolled
+            ? 'bg-[var(--bg-canvas)]/90 backdrop-blur-md border-b border-[var(--border-subtle)]'
+            : 'bg-[var(--bg-canvas)]/70 backdrop-blur-sm border-b border-transparent'
+        }`}
+      >
       <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
         {/* Brand photo avatar + name */}
         <a
@@ -131,12 +143,12 @@ export function Navbar({
         </div>
       </div>
 
-      {/* Mobile / tablet navigation drawer (absolute overlay so it never shifts page flow) */}
+      {/* Mobile / tablet navigation drawer (absolute overlay) */}
       {mobileOpen && (
         <nav
           id="mobile-nav-panel"
           aria-label="Navegación móvil"
-          className="lg:hidden absolute top-full left-0 right-0 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-4 space-y-1 shadow-xl"
+          className="lg:hidden absolute top-full left-0 right-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-4 space-y-1 shadow-xl"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.id;
@@ -171,5 +183,15 @@ export function Navbar({
         </nav>
       )}
     </header>
+
+    {/* Backdrop outside <header> so backdrop-blur on <header> never traps fixed positioning */}
+    {mobileOpen && (
+      <div
+        aria-hidden="true"
+        onClick={() => setMobileOpen(false)}
+        className="no-print lg:hidden fixed inset-0 top-16 z-30 bg-black/25"
+      />
+    )}
+    </>
   );
 }

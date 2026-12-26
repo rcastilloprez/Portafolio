@@ -30,6 +30,7 @@ export type TechIconKey =
   | 'systems'
   | 'datascience'
   | 'pandas'
+  | 'seaborn'
   | 'sklearn'
   | 'oracle'
   | 'networking'
@@ -323,6 +324,30 @@ export function TechIcon({ name, className = 'w-6 h-6' }: TechIconProps) {
           <rect x="14.5" y="11" width="3" height="4" rx="1" fill="#E70488" />
           <rect x="20.5" y="6" width="3" height="10" rx="1" fill="#150458" className="dark:fill-[#818CF8]" />
           <rect x="20.5" y="18" width="3" height="8" rx="1" fill="#FFCA00" />
+        </svg>
+      );
+
+    case 'seaborn':
+      return (
+        <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <rect width="32" height="32" rx="6" fill="#4C72B0" fillOpacity="0.14" />
+          <path
+            d="M4 22c3.5-8 6.5-12 10-8s6.5 2 14-6v16H4v-2z"
+            fill="#64B5CD"
+            fillOpacity="0.55"
+          />
+          <path
+            d="M4 24c4-5 7.5-9 11.5-4.5S22 18 28 11v13H4z"
+            fill="#4C72B0"
+            fillOpacity="0.88"
+          />
+          <path
+            d="M4 21.5c3.5-7.5 6.5-11.5 10-7.5s6.5 2 14-6"
+            fill="none"
+            stroke="#2B4C7E"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+          />
         </svg>
       );
 
