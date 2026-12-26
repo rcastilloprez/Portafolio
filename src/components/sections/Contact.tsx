@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import {
   ArrowUpRight,
   Check,
@@ -19,13 +19,6 @@ import { SectionHeader } from '../ui/SectionHeader';
 
 interface ContactProps {
   onOpenCv: () => void;
-}
-
-interface FormState {
-  name: string;
-  email: string;
-  subject: string;
-  message: string;
 }
 
 interface FormErrors {
@@ -73,17 +66,15 @@ const QUICK_TEMPLATES: QuickTemplate[] = [
 export function Contact({ onOpenCv }: ContactProps) {
   const [copied, setCopied] = useState(false);
   const [activeTemplateId, setActiveTemplateId] = useState<string | null>(null);
-  const [honeypot, setHoneypot] = useState('');
-  const [form, setForm] = useState<FormState>({
-    name: '',
-    email: '',
-    subject: '',
-    message: '',
-  });
   const [errors, setErrors] = useState<FormErrors>({});
   const [status, setStatus] = useState<'idle' | 'submitting' | 'sent' | 'activation' | 'error'>(
     'idle'
   );
+
+  // Uncontrolled form refs: typing never triggers React re-renders
+  const formRef = useRef<HTMLFormElement>(null);
+  const subjectRef = useRef<HTMLInputElement>(null);
+  const messageRef = useRef<HTMLTextAreaElement>(null);
 
   const handleCopyEmail = async () => {
     try {
@@ -95,31 +86,34 @@ export function Contact({ onOpenCv }: ContactProps) {
     }
   };
 
-  const validate = (): FormErrors => {
-    const next: FormErrors = {};
-    if (form.name.trim().length < 2) {
-      next.name = 'Ingresa tu nombre o el de tu empresa.';
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      next.email = 'Ingresa un correo electrónico válido.';
-    }
-    if (form.subject.trim().length < 3) {
-      next.subject = 'Indica un asunto breve para el mensaje.';
-    }
-    if (form.message.trim().length < 10) {
-      next.message = 'Escribe un mensaje de al menos 10 caracteres.';
-    }
-    return next;
-  };
-
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const validationErrors = validate();
+    const formData = new FormData(e.currentTarget);
+    const name = String(formData.get('name') ?? '').trim();
+    const email = String(formData.get('email') ?? '').trim();
+    const subject = String(formData.get('subject') ?? '').trim();
+    const message = String(formData.get('message') ?? '').trim();
+    const honey = String(formData.get('_honey') ?? '').trim();
+
+    const validationErrors: FormErrors = {};
+    if (name.length < 2) {
+      validationErrors.name = 'Ingresa tu nombre o el de tu empresa.';
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      validationErrors.email = 'Ingresa un correo electrónico válido.';
+    }
+    if (subject.length < 3) {
+      validationErrors.subject = 'Indica un asunto breve para el mensaje.';
+    }
+    if (message.length < 10) {
+      validationErrors.message = 'Escribe un mensaje de al menos 10 caracteres.';
+    }
+
     setErrors(validationErrors);
     if (Object.keys(validationErrors).length > 0) return;
 
     // Silent reject if bot filled hidden honeypot field
-    if (honeypot.trim().length > 0) {
+    if (honey.length > 0) {
       setStatus('sent');
       return;
     }
@@ -127,22 +121,17 @@ export function Contact({ onOpenCv }: ContactProps) {
     const isFormSubmit = CONTACT_ENDPOINT.includes('formsubmit.co');
     const payload = isFormSubmit
       ? {
-          Nombre: form.name.trim(),
-          Correo: form.email.trim(),
-          Asunto: form.subject.trim(),
-          Mensaje: form.message.trim(),
-          _replyto: form.email.trim(),
-          _subject: `[Portafolio] ${form.subject.trim()}`,
+          Nombre: name,
+          Correo: email,
+          Asunto: subject,
+          Mensaje: message,
+          _replyto: email,
+          _subject: `[Portafolio] ${subject}`,
           _template: 'table',
           _captcha: 'false',
-          _honey: honeypot,
+          _honey: honey,
         }
-      : {
-          name: form.name.trim(),
-          email: form.email.trim(),
-          subject: form.subject.trim(),
-          message: form.message.trim(),
-        };
+      : { name, email, subject, message };
 
     try {
       setStatus('submitting');
@@ -172,7 +161,8 @@ export function Contact({ onOpenCv }: ContactProps) {
 
       setStatus('sent');
       setActiveTemplateId(null);
-      setForm({ name: '', email: '', subject: '', message: '' });
+      setErrors({});
+      formRef.current?.reset();
     } catch {
       setStatus('error');
     }
@@ -180,30 +170,24 @@ export function Contact({ onOpenCv }: ContactProps) {
 
   const applyTemplate = (tpl: QuickTemplate) => {
     setActiveTemplateId(tpl.id);
-    setForm((prev) => ({
-      ...prev,
-      subject: tpl.subject,
-      message: tpl.message,
-    }));
-    setErrors((prev) => ({
-      ...prev,
-      subject: undefined,
-      message: undefined,
-    }));
+    if (subjectRef.current) subjectRef.current.value = tpl.subject;
+    if (messageRef.current) messageRef.current.value = tpl.message;
+    setErrors((prev) =>
+      prev.subject || prev.message
+        ? { ...prev, subject: undefined, message: undefined }
+        : prev
+    );
   };
 
   const clearTemplate = () => {
     setActiveTemplateId(null);
-    setForm((prev) => ({
-      ...prev,
-      subject: '',
-      message: '',
-    }));
-    setErrors((prev) => ({
-      ...prev,
-      subject: undefined,
-      message: undefined,
-    }));
+    if (subjectRef.current) subjectRef.current.value = '';
+    if (messageRef.current) messageRef.current.value = '';
+    setErrors((prev) =>
+      prev.subject || prev.message
+        ? { ...prev, subject: undefined, message: undefined }
+        : prev
+    );
   };
 
   return (
@@ -348,9 +332,10 @@ export function Contact({ onOpenCv }: ContactProps) {
             </div>
           </MotionReveal>
 
-          {/* Contact Form */}
+          {/* Contact Form (uncontrolled inputs: zero re-renders while typing) */}
           <MotionReveal delay={0.08} className="lg:col-span-7">
             <form
+              ref={formRef}
               onSubmit={handleSubmit}
               noValidate
               className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8 space-y-5"
@@ -359,8 +344,7 @@ export function Contact({ onOpenCv }: ContactProps) {
               <input
                 type="text"
                 name="_honey"
-                value={honeypot}
-                onChange={(e) => setHoneypot(e.target.value)}
+                defaultValue=""
                 tabIndex={-1}
                 autoComplete="off"
                 aria-hidden="true"
@@ -406,10 +390,9 @@ export function Contact({ onOpenCv }: ContactProps) {
                   <button
                     type="button"
                     onClick={clearTemplate}
-                    disabled={!activeTemplateId && !form.subject && !form.message}
                     aria-label="Borrar plantilla y limpiar asunto y mensaje"
-                    title="Limpiar plantilla"
-                    className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)] hover:text-red-600 dark:hover:text-red-400 hover:border-red-300 dark:hover:border-red-800 disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
+                    title="Limpiar asunto y mensaje"
+                    className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)] hover:text-red-600 dark:hover:text-red-400 hover:border-red-300 dark:hover:border-red-800 transition-colors cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -429,11 +412,7 @@ export function Contact({ onOpenCv }: ContactProps) {
                     name="name"
                     type="text"
                     autoComplete="name"
-                    value={form.name}
-                    onChange={(e) => {
-                      setForm({ ...form, name: e.target.value });
-                      if (errors.name) setErrors({ ...errors, name: undefined });
-                    }}
+                    defaultValue=""
                     placeholder="Ej. Ana Gómez · Equipo de Selección"
                     aria-invalid={Boolean(errors.name)}
                     aria-describedby={errors.name ? 'contact-name-error' : undefined}
@@ -458,11 +437,7 @@ export function Contact({ onOpenCv }: ContactProps) {
                     name="email"
                     type="email"
                     autoComplete="email"
-                    value={form.email}
-                    onChange={(e) => {
-                      setForm({ ...form, email: e.target.value });
-                      if (errors.email) setErrors({ ...errors, email: undefined });
-                    }}
+                    defaultValue=""
                     placeholder="nombre@empresa.com"
                     aria-invalid={Boolean(errors.email)}
                     aria-describedby={errors.email ? 'contact-email-error' : undefined}
@@ -484,14 +459,11 @@ export function Contact({ onOpenCv }: ContactProps) {
                   Asunto
                 </label>
                 <input
+                  ref={subjectRef}
                   id="contact-subject"
                   name="subject"
                   type="text"
-                  value={form.subject}
-                  onChange={(e) => {
-                    setForm({ ...form, subject: e.target.value });
-                    if (errors.subject) setErrors({ ...errors, subject: undefined });
-                  }}
+                  defaultValue=""
                   placeholder="Ej. Oportunidad junior en desarrollo de software"
                   aria-invalid={Boolean(errors.subject)}
                   aria-describedby={errors.subject ? 'contact-subject-error' : undefined}
@@ -512,14 +484,11 @@ export function Contact({ onOpenCv }: ContactProps) {
                   Mensaje
                 </label>
                 <textarea
+                  ref={messageRef}
                   id="contact-message"
                   name="message"
                   rows={5}
-                  value={form.message}
-                  onChange={(e) => {
-                    setForm({ ...form, message: e.target.value });
-                    if (errors.message) setErrors({ ...errors, message: undefined });
-                  }}
+                  defaultValue=""
                   placeholder="Cuéntame sobre la vacante, el equipo o el proyecto..."
                   aria-invalid={Boolean(errors.message)}
                   aria-describedby={errors.message ? 'contact-message-error' : undefined}
