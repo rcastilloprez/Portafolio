@@ -8,6 +8,11 @@ function easeInOutQuart(t: number): number {
 }
 
 let cancelActiveScroll: (() => void) | null = null;
+let programmaticScrollTargetId: string | null = null;
+
+export function getProgrammaticScrollTargetId(): string | null {
+  return programmaticScrollTargetId;
+}
 
 function computeTargetY(target: HTMLElement): number {
   if (target.id === 'inicio') return 0;
@@ -30,11 +35,20 @@ export function smoothScrollToElement(target: HTMLElement | null) {
     cancelActiveScroll = null;
   }
 
+  programmaticScrollTargetId = target.id || null;
+  window.dispatchEvent(
+    new CustomEvent('portfolio:navigate', { detail: { id: target.id } })
+  );
+
   const startY = window.scrollY || document.documentElement.scrollTop;
   const initialTargetY = computeTargetY(target);
   const initialDistance = initialTargetY - startY;
 
-  if (Math.abs(initialDistance) < 2) return;
+  if (Math.abs(initialDistance) < 2) {
+    programmaticScrollTargetId = null;
+    window.dispatchEvent(new CustomEvent('portfolio:scroll-end'));
+    return;
+  }
 
   // Calm, smooth duration scaling with distance (850ms to 1350ms)
   const duration = Math.min(1350, Math.max(850, Math.abs(initialDistance) * 0.52));
@@ -49,6 +63,8 @@ export function smoothScrollToElement(target: HTMLElement | null) {
     if (cancelActiveScroll === cancel) {
       cancelActiveScroll = null;
     }
+    programmaticScrollTargetId = null;
+    window.dispatchEvent(new CustomEvent('portfolio:scroll-end'));
   };
 
   const cancel = () => {
@@ -106,6 +122,9 @@ export function useSmoothScroll() {
     };
 
     document.addEventListener('click', handleClick, { capture: true });
-    return () => document.removeEventListener('click', handleClick, { capture: true });
+    return () => {
+      document.removeEventListener('click', handleClick, { capture: true });
+      cancelActiveScroll?.();
+    };
   }, []);
 }

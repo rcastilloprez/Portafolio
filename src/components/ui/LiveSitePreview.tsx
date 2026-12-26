@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Globe, Minus, Plus } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { getProgrammaticScrollTargetId } from '../../hooks/useSmoothScroll';
 
 interface LiveSitePreviewProps {
   url: string;
@@ -18,8 +19,8 @@ const DESKTOP_H = 900;
 const MOBILE_W = 500;
 const MOBILE_H = 660;
 const MOBILE_BREAKPOINT = 560;
-const MOUNT_DELAY_MS = 450;
-const UNMOUNT_GRACE_MS = 1800;
+const MOUNT_DELAY_MS = 1100;
+const UNMOUNT_GRACE_MS = 2000;
 
 function isDataSaverEnabled(): boolean {
   if (typeof navigator === 'undefined') return false;
@@ -42,7 +43,11 @@ export function LiveSitePreview({
   const [saveData] = useState<boolean>(isDataSaverEnabled);
   const prefersReducedMotion = useReducedMotion();
 
-  // Intent-debounced viewport mount (450ms) + grace unmount (1800ms)
+  // Smart mount strategy:
+  // 1) Explicit click on "Proyectos" / "Ver proyectos" -> mount immediately.
+  // 2) Programmatic smooth scroll to another section -> NEVER mount while flying past.
+  // 3) Manual scroll stopping near the preview (>=35% visible for 1.1s) -> mount smoothly.
+  // 4) Out of viewport for 2s (or collapsed with "-") -> unmount to free RAM/CPU.
   useEffect(() => {
     if (collapsed || saveData) {
       setMountIframe(false);
@@ -55,36 +60,65 @@ export function LiveSitePreview({
 
     let mountTimer: number | null = null;
     let unmountTimer: number | null = null;
+    let currentlyVisible = false;
 
-    const clearTimers = () => {
+    const clearMountTimer = () => {
       if (mountTimer !== null) {
         window.clearTimeout(mountTimer);
         mountTimer = null;
       }
+    };
+
+    const clearUnmountTimer = () => {
       if (unmountTimer !== null) {
         window.clearTimeout(unmountTimer);
         unmountTimer = null;
       }
     };
 
+    const scheduleMount = () => {
+      clearUnmountTimer();
+      // Never mount while smoothly scrolling past toward a different section
+      const navTarget = getProgrammaticScrollTargetId();
+      if (navTarget && navTarget !== 'proyectos') return;
+
+      if (mountTimer === null) {
+        mountTimer = window.setTimeout(() => {
+          mountTimer = null;
+          const activeTarget = getProgrammaticScrollTargetId();
+          if (activeTarget && activeTarget !== 'proyectos') return;
+          if (currentlyVisible) {
+            setMountIframe(true);
+          }
+        }, MOUNT_DELAY_MS);
+      }
+    };
+
+    const onNavigate = (event: Event) => {
+      const id = (event as CustomEvent<{ id?: string }>).detail?.id;
+      if (id === 'proyectos') {
+        clearMountTimer();
+        clearUnmountTimer();
+        setMountIframe(true);
+      } else {
+        // Heading somewhere else: cancel any pending mount immediately
+        clearMountTimer();
+      }
+    };
+
+    const onScrollEnd = () => {
+      if (currentlyVisible) {
+        scheduleMount();
+      }
+    };
+
     const observer = new IntersectionObserver(
       ([entry]) => {
+        currentlyVisible = entry.isIntersecting;
         if (entry.isIntersecting) {
-          if (unmountTimer !== null) {
-            window.clearTimeout(unmountTimer);
-            unmountTimer = null;
-          }
-          if (mountTimer === null) {
-            mountTimer = window.setTimeout(() => {
-              mountTimer = null;
-              setMountIframe(true);
-            }, MOUNT_DELAY_MS);
-          }
+          scheduleMount();
         } else {
-          if (mountTimer !== null) {
-            window.clearTimeout(mountTimer);
-            mountTimer = null;
-          }
+          clearMountTimer();
           if (unmountTimer === null) {
             unmountTimer = window.setTimeout(() => {
               unmountTimer = null;
@@ -94,12 +128,18 @@ export function LiveSitePreview({
           }
         }
       },
-      { rootMargin: '40px 0px', threshold: 0.15 }
+      { rootMargin: '0px', threshold: 0.35 }
     );
 
+    window.addEventListener('portfolio:navigate', onNavigate);
+    window.addEventListener('portfolio:scroll-end', onScrollEnd);
     observer.observe(target);
+
     return () => {
-      clearTimers();
+      clearMountTimer();
+      clearUnmountTimer();
+      window.removeEventListener('portfolio:navigate', onNavigate);
+      window.removeEventListener('portfolio:scroll-end', onScrollEnd);
       observer.disconnect();
     };
   }, [collapsed, saveData]);
@@ -219,7 +259,7 @@ export function LiveSitePreview({
                   className="absolute inset-0 w-full h-full object-cover object-top block"
                 />
 
-                {/* Live embedded site mounted after 450ms intent delay (skipped on saveData) */}
+                {/* Live embedded site mounted on explicit Projects click or after 1.1s stationary view */}
                 {shouldRenderIframe && (
                   <iframe
                     src={url}
