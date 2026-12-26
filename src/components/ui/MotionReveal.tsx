@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
 
 interface MotionRevealProps {
   children: ReactNode;
@@ -8,27 +7,10 @@ interface MotionRevealProps {
   y?: number;
 }
 
-export function MotionReveal({
-  children,
-  className,
-  delay = 0,
-  y = 16,
-}: MotionRevealProps) {
-  const prefersReducedMotion = useReducedMotion();
-
-  if (prefersReducedMotion) {
-    return <div className={className}>{children}</div>;
-  }
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.48, delay, ease: [0.22, 1, 0.36, 1] }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
+/**
+ * Contenedor neutro para el resto de secciones:
+ * mantiene la animación de entrada exclusivamente en el Hero.
+ */
+export function MotionReveal({ children, className }: MotionRevealProps) {
+  return <div className={className}>{children}</div>;
 }
