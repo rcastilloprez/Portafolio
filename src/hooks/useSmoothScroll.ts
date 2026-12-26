@@ -116,8 +116,13 @@ export function useSmoothScroll() {
       event.preventDefault();
       smoothScrollToElement(target);
 
-      if (window.location.hash !== href) {
-        window.history.replaceState(null, '', href);
+      // Keep the URL clean during in-page navigation so reloads preserve scroll position
+      if (window.location.hash) {
+        window.history.replaceState(
+          null,
+          '',
+          window.location.pathname + window.location.search
+        );
       }
     };
 
