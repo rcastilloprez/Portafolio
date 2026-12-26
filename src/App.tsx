@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { useActiveSection } from './hooks/useActiveSection';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
 import { useTheme } from './hooks/useTheme';
@@ -12,7 +12,10 @@ import { Projects } from './components/sections/Projects';
 import { Education } from './components/sections/Education';
 import { TimelineAndRoadmap } from './components/sections/TimelineAndRoadmap';
 import { Contact } from './components/sections/Contact';
-import { CvModal } from './components/cv/CvModal';
+
+const CvModal = lazy(() =>
+  import('./components/cv/CvModal').then((module) => ({ default: module.CvModal }))
+);
 
 export function App() {
   const { theme, toggleTheme } = useTheme();
@@ -56,7 +59,11 @@ export function App() {
 
       <Footer onOpenCv={() => setCvOpen(true)} />
 
-      <CvModal open={cvOpen} onClose={() => setCvOpen(false)} />
+      {cvOpen && (
+        <Suspense fallback={null}>
+          <CvModal open={cvOpen} onClose={() => setCvOpen(false)} />
+        </Suspense>
+      )}
     </div>
   );
 }

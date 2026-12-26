@@ -9,11 +9,21 @@ interface LiveSitePreviewProps {
   mobileFallbackImage?: string;
 }
 
+interface NetworkInfo {
+  saveData?: boolean;
+}
+
 const DESKTOP_W = 1440;
 const DESKTOP_H = 900;
 const MOBILE_W = 500;
 const MOBILE_H = 660;
 const MOBILE_BREAKPOINT = 560;
+
+function isDataSaverEnabled(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const nav = navigator as Navigator & { connection?: NetworkInfo };
+  return Boolean(nav.connection?.saveData);
+}
 
 export function LiveSitePreview({
   url,
@@ -21,12 +31,42 @@ export function LiveSitePreview({
   fallbackImage,
   mobileFallbackImage,
 }: LiveSitePreviewProps) {
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState(960);
+  const [isInView, setIsInView] = useState(false);
   const [iframeLoaded, setIframeLoaded] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const [saveData] = useState<boolean>(isDataSaverEnabled);
   const prefersReducedMotion = useReducedMotion();
 
+  // Mount iframe only when visible in viewport; unmount when scrolled away to free RAM/CPU
+  useEffect(() => {
+    if (collapsed || saveData) {
+      setIsInView(false);
+      setIframeLoaded(false);
+      return;
+    }
+
+    const target = wrapperRef.current;
+    if (!target || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const visible = entry.isIntersecting;
+        setIsInView(visible);
+        if (!visible) {
+          setIframeLoaded(false);
+        }
+      },
+      { rootMargin: '140px 0px', threshold: 0.01 }
+    );
+
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [collapsed, saveData]);
+
+  // Keep virtual viewport scale crisp on resize
   useEffect(() => {
     if (collapsed) return;
     const el = containerRef.current;
@@ -51,10 +91,14 @@ export function LiveSitePreview({
   const activeFallback =
     isMobilePreview && mobileFallbackImage ? mobileFallbackImage : fallbackImage;
 
+  const shouldMountIframe = isInView && !collapsed && !saveData;
   const displayHost = url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 
   return (
-    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] overflow-hidden shadow-xs">
+    <div
+      ref={wrapperRef}
+      className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] overflow-hidden shadow-xs"
+    >
       {/* Minimalist preview bar */}
       <div
         className={`px-3 sm:px-3.5 py-2.5 bg-[var(--bg-subtle)]/80 flex items-center justify-between gap-2.5 sm:gap-3 ${
@@ -101,7 +145,7 @@ export function LiveSitePreview({
         </div>
       </div>
 
-      {/* Collapsible adaptive live preview viewport: mobile native layout on phones, 16:10 desktop on larger screens */}
+      {/* Collapsible adaptive live preview viewport */}
       <AnimatePresence initial={false}>
         {!collapsed && (
           <motion.div
@@ -123,7 +167,7 @@ export function LiveSitePreview({
                 ref={containerRef}
                 className="relative w-full aspect-[25/33] sm:aspect-[16/10] bg-white overflow-hidden"
               >
-                {/* Instant real screenshot backdrop matching mobile or desktop layout */}
+                {/* Instant lightweight real screenshot backdrop */}
                 <img
                   src={activeFallback}
                   alt={`Vista previa de ${title}`}
@@ -134,23 +178,24 @@ export function LiveSitePreview({
                   className="absolute inset-0 w-full h-full object-cover object-top block"
                 />
 
-                {/* Real live embedded site rendered at native mobile (390px) or desktop (1440px) width */}
-                <iframe
-                  src={url}
-                  title={`Vista previa en vivo de ${title}`}
-                  loading="lazy"
-                  tabIndex={-1}
-                  onLoad={() => setIframeLoaded(true)}
-                  style={{
-                    width: `${virtualW}px`,
-                    height: `${virtualH}px`,
-                    transform: `scale(${scale})`,
-                    transformOrigin: 'top left',
-                  }}
-                  className={`absolute top-0 left-0 border-0 pointer-events-none transition-opacity duration-500 ${
-                    iframeLoaded ? 'opacity-100' : 'opacity-0'
-                  }`}
-                />
+                {/* Live embedded site mounted ONLY while in viewport (skipped on saveData) */}
+                {shouldMountIframe && (
+                  <iframe
+                    src={url}
+                    title={`Vista previa en vivo de ${title}`}
+                    tabIndex={-1}
+                    onLoad={() => setIframeLoaded(true)}
+                    style={{
+                      width: `${virtualW}px`,
+                      height: `${virtualH}px`,
+                      transform: `scale(${scale})`,
+                      transformOrigin: 'top left',
+                    }}
+                    className={`absolute top-0 left-0 border-0 pointer-events-none transition-opacity duration-500 ${
+                      iframeLoaded ? 'opacity-100' : 'opacity-0'
+                    }`}
+                  />
+                )}
 
                 {/* Clickable hover overlay on desktop + subtle tap cue on mobile */}
                 <div className="absolute inset-0 bg-[#0b0e13]/0 group-hover:bg-[#0b0e13]/25 transition-colors flex items-end justify-end p-3 sm:items-center sm:justify-center sm:p-0">

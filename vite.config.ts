@@ -7,5 +7,14 @@ export default defineConfig({
   build: {
     target: 'es2022',
     cssMinify: true,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom'],
+          'motion-vendor': ['framer-motion'],
+          'icons-vendor': ['lucide-react'],
+        },
+      },
+    },
   },
 });
