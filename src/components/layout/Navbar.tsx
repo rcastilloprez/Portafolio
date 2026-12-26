@@ -64,7 +64,7 @@ export function Navbar({
     <>
       <header
         ref={headerRef}
-        className={`no-print sticky top-0 z-40 transition-all duration-200 ${
+        className={`sticky top-0 z-40 transition-all duration-200 ${
           scrolled
             ? 'bg-[var(--bg-canvas)]/90 backdrop-blur-md border-b border-[var(--border-subtle)]'
             : 'bg-[var(--bg-canvas)]/70 backdrop-blur-sm border-b border-transparent'

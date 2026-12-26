@@ -47,7 +47,7 @@ export function App() {
         onOpenCv={() => setCvOpen(true)}
       />
 
-      <main id="contenido-principal" className="no-print flex-1">
+      <main id="contenido-principal" className="flex-1">
         <Hero onOpenCv={() => setCvOpen(true)} />
         <About />
         <Skills />

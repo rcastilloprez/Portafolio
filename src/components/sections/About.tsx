@@ -51,9 +51,13 @@ export function About() {
                 ))}
               </div>
             </div>
-            <p className="text-xs text-[var(--text-muted)]">
-              Inglés: {profile.languages[1].detail}
-            </p>
+            {profile.languages
+              .filter((lang) => lang.status !== 'Nativo' && lang.detail)
+              .map((lang) => (
+                <p key={lang.name} className="text-xs text-[var(--text-muted)]">
+                  {lang.name}: {lang.detail}
+                </p>
+              ))}
           </MotionReveal>
 
           {/* Compact principles list */}

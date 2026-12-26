@@ -12,14 +12,12 @@
   --bg-canvas: #f7f6f2;
   --bg-surface: #ffffff;
   --bg-subtle: #efede7;
-  --bg-elevated: #ffffff;
   --text-primary: #111418;
   --text-secondary: #434b56;
   --text-muted: #646e7a;
   --border-subtle: #e2dfd7;
   --border-strong: #c8c4b9;
   --accent: #1d4ed8;
-  --accent-hover: #1e40af;
   --accent-solid: #1d4ed8;
   --accent-solid-hover: #1e40af;
   --accent-soft: #eff4ff;
@@ -37,14 +35,12 @@
   --bg-canvas: #0b0e13;
   --bg-surface: #121721;
   --bg-subtle: #171e2b;
-  --bg-elevated: #161d29;
   --text-primary: #edf1f7;
   --text-secondary: #b4becd;
   --text-muted: #8492a6;
   --border-subtle: #1f2837;
   --border-strong: #2e3b4f;
   --accent: #60a5fa;
-  --accent-hover: #93c5fd;
   --accent-solid: #2563eb;
   --accent-solid-hover: #1d4ed8;
   --accent-soft: rgba(59, 130, 246, 0.12);
@@ -67,7 +63,7 @@ html {
 }
 
 section[id] {
-  scroll-margin-top: 4.5rem;
+  scroll-margin-top: 4rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -103,7 +99,7 @@ body {
   color: var(--accent);
 }
 
-/* Print rules for clean CV printing */
+/* Clean print output (Ctrl + P) */
 @media print {
   body {
     background: #ffffff !important;
@@ -111,13 +107,5 @@ body {
   }
   .no-print {
     display: none !important;
-  }
-  .print-only-sheet {
-    position: static !important;
-    box-shadow: none !important;
-    border: none !important;
-    max-height: none !important;
-    overflow: visible !important;
-    padding: 0 !important;
   }
 }

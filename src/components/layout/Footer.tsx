@@ -10,7 +10,7 @@ export function Footer({ onOpenCv }: FooterProps) {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="no-print border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+    <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]">
       <div className="max-w-6xl mx-auto px-5 sm:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-[var(--border-subtle)]">
           <div className="md:col-span-5 space-y-3">
