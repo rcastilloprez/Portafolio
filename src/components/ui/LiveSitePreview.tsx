@@ -19,8 +19,8 @@ const DESKTOP_H = 900;
 const MOBILE_W = 500;
 const MOBILE_H = 660;
 const MOBILE_BREAKPOINT = 560;
-const MOUNT_DELAY_MS = 1100;
-const UNMOUNT_GRACE_MS = 2000;
+const MOUNT_DELAY_MS = 180;
+const UNMOUNT_GRACE_MS = 3500;
 
 function isDataSaverEnabled(): boolean {
   if (typeof navigator === 'undefined') return false;
@@ -128,7 +128,7 @@ export function LiveSitePreview({
           }
         }
       },
-      { rootMargin: '0px', threshold: 0.35 }
+      { rootMargin: '80px 0px', threshold: 0.1 }
     );
 
     window.addEventListener('portfolio:navigate', onNavigate);
