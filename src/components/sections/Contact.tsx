@@ -35,7 +35,9 @@ interface FormErrors {
   message?: string;
 }
 
-const CONTACT_ENDPOINT = import.meta.env.VITE_CONTACT_ENDPOINT as string | undefined;
+const CONTACT_ENDPOINT =
+  (import.meta.env.VITE_CONTACT_ENDPOINT as string | undefined)?.trim() ||
+  `https://formsubmit.co/ajax/${profile.email}`;
 
 interface QuickTemplate {
   id: string;
@@ -71,6 +73,7 @@ const QUICK_TEMPLATES: QuickTemplate[] = [
 export function Contact({ onOpenCv }: ContactProps) {
   const [copied, setCopied] = useState(false);
   const [activeTemplateId, setActiveTemplateId] = useState<string | null>(null);
+  const [honeypot, setHoneypot] = useState('');
   const [form, setForm] = useState<FormState>({
     name: '',
     email: '',
@@ -78,7 +81,7 @@ export function Contact({ onOpenCv }: ContactProps) {
     message: '',
   });
   const [errors, setErrors] = useState<FormErrors>({});
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'sent' | 'mailto' | 'error'>(
+  const [status, setStatus] = useState<'idle' | 'submitting' | 'sent' | 'activation' | 'error'>(
     'idle'
   );
 
@@ -115,46 +118,64 @@ export function Contact({ onOpenCv }: ContactProps) {
     setErrors(validationErrors);
     if (Object.keys(validationErrors).length > 0) return;
 
-    if (CONTACT_ENDPOINT) {
-      try {
-        setStatus('submitting');
-        const response = await fetch(CONTACT_ENDPOINT, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify(form),
-        });
-        if (!response.ok) throw new Error('Error al enviar');
-        setStatus('sent');
-        setForm({ name: '', email: '', subject: '', message: '' });
-      } catch {
-        setStatus('error');
-      }
+    // Silent reject if bot filled hidden honeypot field
+    if (honeypot.trim().length > 0) {
+      setStatus('sent');
       return;
     }
 
-    // Functional direct mailto composition when no external form endpoint is configured
-    const trimmedMessage = form.message.trim();
-    const startsWithGreeting = /^(hola|buen[oa]s|estimad[oa]|cordial|saludos)/i.test(
-      trimmedMessage
-    );
+    const isFormSubmit = CONTACT_ENDPOINT.includes('formsubmit.co');
+    const payload = isFormSubmit
+      ? {
+          Nombre: form.name.trim(),
+          Correo: form.email.trim(),
+          Asunto: form.subject.trim(),
+          Mensaje: form.message.trim(),
+          _replyto: form.email.trim(),
+          _subject: `[Portafolio] ${form.subject.trim()}`,
+          _template: 'table',
+          _captcha: 'false',
+          _honey: honeypot,
+        }
+      : {
+          name: form.name.trim(),
+          email: form.email.trim(),
+          subject: form.subject.trim(),
+          message: form.message.trim(),
+        };
 
-    const bodyText = [
-      ...(startsWithGreeting ? [] : ['Hola Roberto Carlos,', '']),
-      trimmedMessage,
-      '',
-      '---',
-      `Enviado por: ${form.name.trim()} (${form.email.trim()})`,
-    ].join('\n');
+    try {
+      setStatus('submitting');
+      const response = await fetch(CONTACT_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
 
-    const mailtoUrl = `mailto:${profile.email}?subject=${encodeURIComponent(
-      form.subject.trim()
-    )}&body=${encodeURIComponent(bodyText)}`;
+      const data = await response.json().catch(() => null);
 
-    window.location.href = mailtoUrl;
-    setStatus('mailto');
+      if (!response.ok) {
+        throw new Error('Error al enviar');
+      }
+
+      if (data && (data.success === false || data.success === 'false')) {
+        const msg = String(data.message ?? '');
+        if (/activat/i.test(msg)) {
+          setStatus('activation');
+          return;
+        }
+        throw new Error(msg || 'No se pudo completar el envío');
+      }
+
+      setStatus('sent');
+      setActiveTemplateId(null);
+      setForm({ name: '', email: '', subject: '', message: '' });
+    } catch {
+      setStatus('error');
+    }
   };
 
   const applyTemplate = (tpl: QuickTemplate) => {
@@ -334,14 +355,25 @@ export function Contact({ onOpenCv }: ContactProps) {
               noValidate
               className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8 space-y-5"
             >
+              {/* Hidden honeypot anti-spam trap */}
+              <input
+                type="text"
+                name="_honey"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="hidden"
+              />
+
               <div>
                 <h3 className="font-display text-lg font-semibold text-[var(--text-primary)]">
                   Enviar un mensaje directo
                 </h3>
                 <p className="mt-1 text-xs sm:text-sm text-[var(--text-muted)]">
-                  {CONTACT_ENDPOINT
-                    ? 'El mensaje se enviará directamente a mi bandeja de entrada.'
-                    : 'Al completar el formulario se preparará el mensaje en tu cliente de correo hacia rcastilloprez@gmail.com.'}
+                  Envía tu mensaje directamente desde aquí sin abrir tu correo. Recibiré tus datos
+                  y te responderé a tu dirección.
                 </p>
               </div>
 
@@ -505,18 +537,19 @@ export function Contact({ onOpenCv }: ContactProps) {
                   role="status"
                   className="p-3.5 rounded-lg border border-[var(--teal-border)] bg-[var(--teal-soft)] text-xs sm:text-sm text-[var(--teal)]"
                 >
-                  Mensaje enviado correctamente. Gracias por escribir, responderé lo antes posible.
+                  ¡Mensaje enviado correctamente! Gracias por escribir, responderé directamente a
+                  tu correo lo antes posible.
                 </div>
               )}
 
-              {status === 'mailto' && (
+              {status === 'activation' && (
                 <div
                   role="status"
-                  className="p-3.5 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] text-xs sm:text-sm text-[var(--accent)]"
+                  className="p-3.5 rounded-lg border border-[var(--amber-border)] bg-[var(--amber-soft)] text-xs sm:text-sm text-[var(--amber)]"
                 >
-                  Se preparó el borrador en tu cliente de correo hacia{' '}
-                  <span className="font-mono font-medium">{profile.email}</span>. Si no se abrió
-                  automáticamente, puedes copiar el correo desde la tarjeta izquierda.
+                  Formulario pendiente de activación única: revisa la bandeja de{' '}
+                  <span className="font-mono font-medium">{profile.email}</span> y confirma el
+                  correo de FormSubmit para habilitar los envíos directos.
                 </div>
               )}
 
@@ -525,14 +558,17 @@ export function Contact({ onOpenCv }: ContactProps) {
                   role="alert"
                   className="p-3.5 rounded-lg border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/30 text-xs sm:text-sm text-red-700 dark:text-red-300"
                 >
-                  No fue posible enviar el formulario en este momento. Puedes escribir directamente
-                  a <span className="font-mono">{profile.email}</span>.
+                  No fue posible enviar el mensaje en este momento. Puedes escribir directamente a{' '}
+                  <a href={`mailto:${profile.email}`} className="font-mono underline">
+                    {profile.email}
+                  </a>
+                  .
                 </div>
               )}
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                 <span className="text-xs text-[var(--text-muted)]">
-                  Respuesta directa a través de correo electrónico.
+                  Tu correo se usará únicamente para responderte.
                 </span>
                 <button
                   type="submit"
@@ -540,13 +576,7 @@ export function Contact({ onOpenCv }: ContactProps) {
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold bg-[var(--accent-solid)] text-white hover:bg-[var(--accent-solid-hover)] disabled:opacity-60 transition-colors cursor-pointer"
                 >
                   <Send className="w-4 h-4" />
-                  <span>
-                    {status === 'submitting'
-                      ? 'Enviando...'
-                      : CONTACT_ENDPOINT
-                      ? 'Enviar mensaje'
-                      : 'Preparar correo'}
-                  </span>
+                  <span>{status === 'submitting' ? 'Enviando...' : 'Enviar mensaje'}</span>
                 </button>
               </div>
             </form>
