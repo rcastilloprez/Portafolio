@@ -35,7 +35,7 @@ export function Hero({ onOpenCv }: HeroProps) {
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.05, ease: EASE_EDITORIAL }}
+              transition={{ duration: 0.75, delay: 0.08, ease: EASE_EDITORIAL }}
               className="flex flex-wrap items-center gap-3 text-xs font-mono"
             >
               <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--teal-soft)] border border-[var(--teal-border)] text-[var(--teal)] font-medium">
@@ -57,14 +57,14 @@ export function Hero({ onOpenCv }: HeroProps) {
               <motion.div
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.55, delay: 0.14, ease: EASE_EDITORIAL }}
+                transition={{ duration: 0.75, delay: 0.22, ease: EASE_EDITORIAL }}
                 className="flex items-center gap-2.5"
               >
                 <motion.span
                   aria-hidden="true"
                   initial={{ scaleX: 0 }}
                   animate={{ scaleX: 1 }}
-                  transition={{ duration: 0.55, delay: 0.18, ease: EASE_EDITORIAL }}
+                  transition={{ duration: 0.75, delay: 0.28, ease: EASE_EDITORIAL }}
                   className="hidden sm:inline-block w-6 h-[2px] bg-[var(--accent)] origin-left rounded-full shrink-0"
                 />
                 <p className="font-mono text-sm sm:text-base uppercase tracking-[0.12em] text-[var(--accent)] font-semibold">
@@ -77,7 +77,7 @@ export function Hero({ onOpenCv }: HeroProps) {
                   id="hero-title"
                   initial={{ opacity: 0, y: '38%' }}
                   animate={{ opacity: 1, y: '0%' }}
-                  transition={{ duration: 0.72, delay: 0.22, ease: EASE_EDITORIAL }}
+                  transition={{ duration: 0.95, delay: 0.34, ease: EASE_EDITORIAL }}
                   className="font-display text-4xl sm:text-5xl lg:text-[3.4rem] font-bold tracking-tight leading-[1.08] text-[var(--text-primary)]"
                 >
                   {profile.fullName}
@@ -89,7 +89,7 @@ export function Hero({ onOpenCv }: HeroProps) {
             <motion.div
               initial={{ opacity: 0, y: 16, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.72, delay: 0.3, ease: EASE_EDITORIAL }}
+              transition={{ duration: 0.95, delay: 0.44, ease: EASE_EDITORIAL }}
               className="lg:hidden flex justify-center py-1"
             >
               <figure className="w-40 sm:w-48 p-1.5 sm:p-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-sm">
@@ -111,7 +111,7 @@ export function Hero({ onOpenCv }: HeroProps) {
             <motion.p
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.36, ease: EASE_EDITORIAL }}
+              transition={{ duration: 0.85, delay: 0.52, ease: EASE_EDITORIAL }}
               className="text-base sm:text-xl leading-relaxed text-[var(--text-secondary)] max-w-2xl"
             >
               {profile.tagline}
@@ -121,7 +121,7 @@ export function Hero({ onOpenCv }: HeroProps) {
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.46, ease: EASE_EDITORIAL }}
+              transition={{ duration: 0.8, delay: 0.66, ease: EASE_EDITORIAL }}
               className="flex flex-wrap items-center gap-3 pt-1"
             >
               <a
@@ -155,14 +155,14 @@ export function Hero({ onOpenCv }: HeroProps) {
                 aria-hidden="true"
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: 1 }}
-                transition={{ duration: 0.7, delay: 0.54, ease: EASE_EDITORIAL }}
+                transition={{ duration: 0.9, delay: 0.78, ease: EASE_EDITORIAL }}
                 className="h-px w-full bg-[var(--border-subtle)] origin-left"
               />
 
               <motion.div
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.6, ease: EASE_EDITORIAL }}
+                transition={{ duration: 0.75, delay: 0.88, ease: EASE_EDITORIAL }}
                 className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-[var(--text-secondary)]"
               >
                 <a
@@ -199,7 +199,7 @@ export function Hero({ onOpenCv }: HeroProps) {
           <motion.div
             initial={{ opacity: 0, y: 18, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.24, ease: EASE_EDITORIAL }}
+            transition={{ duration: 1.05, delay: 0.38, ease: EASE_EDITORIAL }}
             className="hidden lg:flex lg:col-span-4 justify-end"
           >
             <figure className="w-64 p-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-sm">
