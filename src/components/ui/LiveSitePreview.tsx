@@ -18,6 +18,8 @@ const DESKTOP_H = 900;
 const MOBILE_W = 500;
 const MOBILE_H = 660;
 const MOBILE_BREAKPOINT = 560;
+const MOUNT_DELAY_MS = 450;
+const UNMOUNT_GRACE_MS = 1800;
 
 function isDataSaverEnabled(): boolean {
   if (typeof navigator === 'undefined') return false;
@@ -34,16 +36,16 @@ export function LiveSitePreview({
   const wrapperRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState(960);
-  const [isInView, setIsInView] = useState(false);
+  const [mountIframe, setMountIframe] = useState(false);
   const [iframeLoaded, setIframeLoaded] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [saveData] = useState<boolean>(isDataSaverEnabled);
   const prefersReducedMotion = useReducedMotion();
 
-  // Mount iframe only when visible in viewport; unmount when scrolled away to free RAM/CPU
+  // Intent-debounced viewport mount (450ms) + grace unmount (1800ms)
   useEffect(() => {
     if (collapsed || saveData) {
-      setIsInView(false);
+      setMountIframe(false);
       setIframeLoaded(false);
       return;
     }
@@ -51,19 +53,55 @@ export function LiveSitePreview({
     const target = wrapperRef.current;
     if (!target || typeof IntersectionObserver === 'undefined') return;
 
+    let mountTimer: number | null = null;
+    let unmountTimer: number | null = null;
+
+    const clearTimers = () => {
+      if (mountTimer !== null) {
+        window.clearTimeout(mountTimer);
+        mountTimer = null;
+      }
+      if (unmountTimer !== null) {
+        window.clearTimeout(unmountTimer);
+        unmountTimer = null;
+      }
+    };
+
     const observer = new IntersectionObserver(
       ([entry]) => {
-        const visible = entry.isIntersecting;
-        setIsInView(visible);
-        if (!visible) {
-          setIframeLoaded(false);
+        if (entry.isIntersecting) {
+          if (unmountTimer !== null) {
+            window.clearTimeout(unmountTimer);
+            unmountTimer = null;
+          }
+          if (mountTimer === null) {
+            mountTimer = window.setTimeout(() => {
+              mountTimer = null;
+              setMountIframe(true);
+            }, MOUNT_DELAY_MS);
+          }
+        } else {
+          if (mountTimer !== null) {
+            window.clearTimeout(mountTimer);
+            mountTimer = null;
+          }
+          if (unmountTimer === null) {
+            unmountTimer = window.setTimeout(() => {
+              unmountTimer = null;
+              setMountIframe(false);
+              setIframeLoaded(false);
+            }, UNMOUNT_GRACE_MS);
+          }
         }
       },
-      { rootMargin: '140px 0px', threshold: 0.01 }
+      { rootMargin: '40px 0px', threshold: 0.15 }
     );
 
     observer.observe(target);
-    return () => observer.disconnect();
+    return () => {
+      clearTimers();
+      observer.disconnect();
+    };
   }, [collapsed, saveData]);
 
   // Keep virtual viewport scale crisp on resize
@@ -91,7 +129,7 @@ export function LiveSitePreview({
   const activeFallback =
     isMobilePreview && mobileFallbackImage ? mobileFallbackImage : fallbackImage;
 
-  const shouldMountIframe = isInView && !collapsed && !saveData;
+  const shouldRenderIframe = mountIframe && !collapsed && !saveData;
   const displayHost = url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 
   return (
@@ -131,7 +169,10 @@ export function LiveSitePreview({
             type="button"
             onClick={() =>
               setCollapsed((prev) => {
-                if (!prev) setIframeLoaded(false);
+                if (!prev) {
+                  setMountIframe(false);
+                  setIframeLoaded(false);
+                }
                 return !prev;
               })
             }
@@ -178,11 +219,13 @@ export function LiveSitePreview({
                   className="absolute inset-0 w-full h-full object-cover object-top block"
                 />
 
-                {/* Live embedded site mounted ONLY while in viewport (skipped on saveData) */}
-                {shouldMountIframe && (
+                {/* Live embedded site mounted after 450ms intent delay (skipped on saveData) */}
+                {shouldRenderIframe && (
                   <iframe
                     src={url}
                     title={`Vista previa en vivo de ${title}`}
+                    sandbox="allow-scripts allow-same-origin"
+                    referrerPolicy="no-referrer"
                     tabIndex={-1}
                     onLoad={() => setIframeLoaded(true)}
                     style={{
