@@ -36,7 +36,10 @@ export function LiveSitePreview({
 }: LiveSitePreviewProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const [containerWidth, setContainerWidth] = useState(960);
+  const [containerWidth, setContainerWidth] = useState(() =>
+    typeof window !== 'undefined' && window.innerWidth < 640 ? 340 : 960
+  );
+  const [hasMeasured, setHasMeasured] = useState(false);
   const [mountIframe, setMountIframe] = useState(false);
   const [iframeLoaded, setIframeLoaded] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -46,8 +49,8 @@ export function LiveSitePreview({
   // Smart mount strategy:
   // 1) Explicit click on "Proyectos" / "Ver proyectos" -> mount immediately.
   // 2) Programmatic smooth scroll to another section -> NEVER mount while flying past.
-  // 3) Manual scroll stopping near the preview (>=35% visible for 1.1s) -> mount smoothly.
-  // 4) Out of viewport for 2s (or collapsed with "-") -> unmount to free RAM/CPU.
+  // 3) Manual scroll stopping near the preview -> mount quickly (180ms).
+  // 4) Out of viewport for 3.5s (or collapsed with "-") -> unmount to free RAM/CPU.
   useEffect(() => {
     if (collapsed || saveData) {
       setMountIframe(false);
@@ -153,6 +156,7 @@ export function LiveSitePreview({
     const updateSize = () => {
       if (el.clientWidth > 0) {
         setContainerWidth(el.clientWidth);
+        setHasMeasured(true);
       }
     };
 
@@ -246,9 +250,14 @@ export function LiveSitePreview({
             >
               <div
                 ref={containerRef}
+                style={
+                  hasMeasured
+                    ? { aspectRatio: `${virtualW} / ${virtualH}` }
+                    : undefined
+                }
                 className="relative w-full aspect-[25/33] sm:aspect-[16/10] bg-white overflow-hidden"
               >
-                {/* Instant lightweight real screenshot backdrop */}
+                {/* Instant lightweight real screenshot backdrop (hidden once iframe is visible) */}
                 <img
                   src={activeFallback}
                   alt={`Vista previa de ${title}`}
@@ -256,10 +265,15 @@ export function LiveSitePreview({
                   height={virtualH}
                   loading="lazy"
                   decoding="async"
-                  className="absolute inset-0 w-full h-full object-cover object-top block"
+                  aria-hidden={shouldRenderIframe && iframeLoaded}
+                  className={`absolute inset-0 w-full h-full object-cover object-top block transition-opacity duration-300 ${
+                    shouldRenderIframe && iframeLoaded
+                      ? 'opacity-0 delay-300 pointer-events-none'
+                      : 'opacity-100'
+                  }`}
                 />
 
-                {/* Live embedded site mounted on explicit Projects click or after 1.1s stationary view */}
+                {/* Live embedded site with opaque background so the backdrop never bleeds through */}
                 {shouldRenderIframe && (
                   <iframe
                     src={url}
@@ -274,7 +288,7 @@ export function LiveSitePreview({
                       transform: `scale(${scale})`,
                       transformOrigin: 'top left',
                     }}
-                    className={`absolute top-0 left-0 border-0 pointer-events-none transition-opacity duration-500 ${
+                    className={`absolute top-0 left-0 border-0 bg-white pointer-events-none transition-opacity duration-300 ${
                       iframeLoaded ? 'opacity-100' : 'opacity-0'
                     }`}
                   />
