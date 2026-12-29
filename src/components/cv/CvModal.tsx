@@ -1,6 +1,9 @@
 import { useEffect } from 'react';
 import { Download, ExternalLink, FileText, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { profile } from '../../data/profile';
+
+const SMOOTH_EASE = [0.22, 1, 0.36, 1] as const;
 
 interface CvModalProps {
   open: boolean;
@@ -24,19 +27,31 @@ export function CvModal({ open, onClose }: CvModalProps) {
     };
   }, [open, onClose]);
 
-  if (!open) return null;
-
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="cv-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/75"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div className="relative w-full max-w-5xl sm:h-[88vh] flex flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl">
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="cv-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="cv-modal-title"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.32, ease: SMOOTH_EASE }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/70 backdrop-blur-[3px]"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) onClose();
+          }}
+        >
+          <motion.div
+            key="cv-dialog"
+            initial={{ opacity: 0, scale: 0.94, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 12 }}
+            transition={{ duration: 0.36, ease: SMOOTH_EASE }}
+            className="relative w-full max-w-5xl sm:h-[88vh] flex flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl"
+          >
         {/* Modal toolbar */}
         <div className="px-4 sm:px-5 py-3.5 rounded-t-2xl border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -151,7 +166,9 @@ export function CvModal({ open, onClose }: CvModalProps) {
             HV_Roberto_Carlos_Castillo_Perez.pdf
           </a>
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

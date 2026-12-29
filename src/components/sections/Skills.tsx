@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ChevronDown, SlidersHorizontal, X } from 'lucide-react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   provenanceMeta,
   skillCategories,
@@ -11,6 +11,8 @@ import {
 import { MotionReveal } from '../ui/MotionReveal';
 import { SectionHeader } from '../ui/SectionHeader';
 import { TechIcon } from '../ui/TechIcon';
+
+const SMOOTH_EASE = [0.22, 1, 0.36, 1] as const;
 
 const provenanceStyles: Record<SkillProvenance, string> = {
   project:
@@ -34,7 +36,6 @@ export function Skills() {
   const [selectedCategory, setSelectedCategory] = useState<SkillCategoryId>('all');
   const [selectedProvenance, setSelectedProvenance] = useState<SkillProvenance | null>(null);
   const [expandedSkill, setExpandedSkill] = useState<string | null>(null);
-  const prefersReducedMotion = useReducedMotion();
 
   const filteredSkills = skills.filter((item) => {
     const matchesCategory = selectedCategory === 'all' || item.category === selectedCategory;
@@ -162,39 +163,41 @@ export function Skills() {
 
               const cardContent = (
                 <>
-                  <div className="w-14 h-14 rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] flex items-center justify-center group-hover:border-[var(--accent-border)] transition-colors">
-                    <TechIcon name={skill.icon} className="w-8 h-8" />
-                  </div>
+                  <div className="flex flex-col items-center text-center gap-3.5">
+                    <div className="w-14 h-14 rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] flex items-center justify-center group-hover:border-[var(--accent-border)] transition-colors">
+                      <TechIcon name={skill.icon} className="w-8 h-8" />
+                    </div>
 
-                  <div className="space-y-2">
-                    <h3 className="font-display text-base font-semibold text-[var(--text-primary)] leading-tight">
-                      {skill.name}
-                    </h3>
+                    <div className="space-y-2">
+                      <h3 className="font-display text-base font-semibold text-[var(--text-primary)] leading-tight">
+                        {skill.name}
+                      </h3>
 
-                    <div className="flex flex-wrap items-center justify-center gap-1.5">
-                      <span
-                        className={`inline-block font-mono text-[11px] font-medium px-2 py-0.5 rounded border ${provenanceStyles[skill.provenance]}`}
-                      >
-                        {provenanceMeta[skill.provenance].label}
-                      </span>
-
-                      {hasDetails && (
+                      <div className="flex flex-wrap items-center justify-center gap-1.5">
                         <span
-                          className={`inline-flex items-center gap-0.5 font-mono text-[11px] font-medium px-1.5 py-0.5 rounded border transition-colors ${
-                            isExpanded
-                              ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                              : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)] group-hover:border-[var(--border-strong)] group-hover:text-[var(--text-primary)]'
-                          }`}
+                          className={`inline-block font-mono text-[11px] font-medium px-2 py-0.5 rounded border ${provenanceStyles[skill.provenance]}`}
                         >
-                          <span>+{details.length}</span>
-                          <ChevronDown
-                            className={`w-3 h-3 transition-transform duration-200 ${
-                              isExpanded ? 'rotate-180' : ''
-                            }`}
-                            aria-hidden="true"
-                          />
+                          {provenanceMeta[skill.provenance].label}
                         </span>
-                      )}
+
+                        {hasDetails && (
+                          <span
+                            className={`inline-flex items-center gap-0.5 font-mono text-[11px] font-medium px-1.5 py-0.5 rounded border transition-colors duration-300 ${
+                              isExpanded
+                                ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                                : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)] group-hover:border-[var(--border-strong)] group-hover:text-[var(--text-primary)]'
+                            }`}
+                          >
+                            <span>+{details.length}</span>
+                            <ChevronDown
+                              className={`w-3 h-3 transition-transform duration-300 ease-out ${
+                                isExpanded ? 'rotate-180' : ''
+                              }`}
+                              aria-hidden="true"
+                            />
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
 
@@ -203,25 +206,33 @@ export function Skills() {
                       {isExpanded && (
                         <motion.div
                           key="details"
-                          initial={prefersReducedMotion ? false : { height: 0, opacity: 0 }}
+                          initial={{ height: 0, opacity: 0 }}
                           animate={{ height: 'auto', opacity: 1 }}
-                          exit={prefersReducedMotion ? undefined : { height: 0, opacity: 0 }}
-                          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.38, ease: SMOOTH_EASE }}
                           className="w-full overflow-hidden"
                         >
-                          <div className="pt-3 mt-0.5 border-t border-[var(--border-subtle)] flex flex-wrap justify-center gap-1.5">
-                            {details.map((item) => (
-                              <span
-                                key={item.name}
-                                className="inline-flex items-center gap-1.5 font-mono text-[11px] px-2 py-1 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
-                              >
-                                {item.icon && (
-                                  <TechIcon name={item.icon} className="w-3.5 h-3.5 shrink-0" />
-                                )}
-                                <span>{item.name}</span>
-                              </span>
-                            ))}
-                          </div>
+                          <motion.div
+                            initial={{ y: -8 }}
+                            animate={{ y: 0 }}
+                            exit={{ y: -6 }}
+                            transition={{ duration: 0.38, ease: SMOOTH_EASE }}
+                            className="pt-3.5"
+                          >
+                            <div className="pt-3 border-t border-[var(--border-subtle)] flex flex-wrap justify-center gap-1.5">
+                              {details.map((item) => (
+                                <span
+                                  key={item.name}
+                                  className="inline-flex items-center gap-1.5 font-mono text-[11px] px-2 py-1 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
+                                >
+                                  {item.icon && (
+                                    <TechIcon name={item.icon} className="w-3.5 h-3.5 shrink-0" />
+                                  )}
+                                  <span>{item.name}</span>
+                                </span>
+                              ))}
+                            </div>
+                          </motion.div>
                         </motion.div>
                       )}
                     </AnimatePresence>
@@ -241,7 +252,7 @@ export function Skills() {
                         ? `Ocultar detalle de ${skill.name}`
                         : `Desplegar ${details.length} herramientas de ${skill.name}`
                     }
-                    className={`group w-full rounded-xl border bg-[var(--bg-surface)] p-5 hover:-translate-y-0.5 transition-all flex flex-col items-center text-center gap-3.5 cursor-pointer ${
+                    className={`group w-full rounded-xl border bg-[var(--bg-surface)] p-5 hover:-translate-y-0.5 transition-all duration-300 flex flex-col items-center text-center cursor-pointer ${
                       isExpanded
                         ? 'border-[var(--accent)] shadow-xs'
                         : 'border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
@@ -255,7 +266,7 @@ export function Skills() {
               return (
                 <div
                   key={key}
-                  className="group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 hover:border-[var(--border-strong)] hover:-translate-y-0.5 transition-all flex flex-col items-center text-center gap-3.5"
+                  className="group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 hover:border-[var(--border-strong)] hover:-translate-y-0.5 transition-all duration-300 flex flex-col items-center text-center"
                 >
                   {cardContent}
                 </div>

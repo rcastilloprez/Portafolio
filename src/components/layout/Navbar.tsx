@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { FileText, Menu, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { profile } from '../../data/profile';
 import type { Theme } from '../../hooks/useTheme';
 import { ThemeToggle } from '../ui/ThemeToggle';
+
+const SMOOTH_EASE = [0.22, 1, 0.36, 1] as const;
 
 export interface NavItem {
   id: string;
@@ -136,62 +139,108 @@ export function Navbar({
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav-panel"
             aria-label={mobileOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
-            className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] cursor-pointer"
+            className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
           >
-            {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            <AnimatePresence mode="wait" initial={false}>
+              {mobileOpen ? (
+                <motion.span
+                  key="close"
+                  initial={{ opacity: 0, rotate: -45, scale: 0.8 }}
+                  animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                  exit={{ opacity: 0, rotate: 45, scale: 0.8 }}
+                  transition={{ duration: 0.18, ease: SMOOTH_EASE }}
+                  className="inline-flex"
+                >
+                  <X className="w-4 h-4" />
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="menu"
+                  initial={{ opacity: 0, rotate: 45, scale: 0.8 }}
+                  animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                  exit={{ opacity: 0, rotate: -45, scale: 0.8 }}
+                  transition={{ duration: 0.18, ease: SMOOTH_EASE }}
+                  className="inline-flex"
+                >
+                  <Menu className="w-4 h-4" />
+                </motion.span>
+              )}
+            </AnimatePresence>
           </button>
         </div>
       </div>
 
-      {/* Mobile / tablet navigation drawer (absolute overlay) */}
-      {mobileOpen && (
-        <nav
-          id="mobile-nav-panel"
-          aria-label="Navegación móvil"
-          className="lg:hidden absolute top-full left-0 right-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-4 space-y-1 shadow-xl"
-        >
-          {NAV_ITEMS.map((item) => {
-            const isActive = activeSection === item.id;
-            return (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                onClick={() => setMobileOpen(false)}
-                className={`block px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                  isActive
-                    ? 'text-[var(--accent)] bg-[var(--accent-soft)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
-                }`}
-              >
-                {item.label}
-              </a>
-            );
-          })}
-          <div className="pt-2 mt-2 border-t border-[var(--border-subtle)]">
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                onOpenCv();
-              }}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium bg-[var(--accent-solid)] text-white hover:bg-[var(--accent-solid-hover)] transition-colors cursor-pointer"
+      {/* Mobile / tablet navigation drawer (smooth absolute overlay) */}
+      <AnimatePresence initial={false}>
+        {mobileOpen && (
+          <motion.nav
+            key="mobile-nav"
+            id="mobile-nav-panel"
+            aria-label="Navegación móvil"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.36, ease: SMOOTH_EASE }}
+            className="lg:hidden absolute top-full left-0 right-0 z-40 overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-xl"
+          >
+            <motion.div
+              initial={{ y: -10 }}
+              animate={{ y: 0 }}
+              exit={{ y: -8 }}
+              transition={{ duration: 0.36, ease: SMOOTH_EASE }}
+              className="px-5 py-4 space-y-1"
             >
-              <FileText className="w-4 h-4" />
-              <span>Ver o descargar CV (PDF)</span>
-            </button>
-          </div>
-        </nav>
-      )}
+              {NAV_ITEMS.map((item) => {
+                const isActive = activeSection === item.id;
+                return (
+                  <a
+                    key={item.id}
+                    href={`#${item.id}`}
+                    onClick={() => setMobileOpen(false)}
+                    className={`block px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                      isActive
+                        ? 'text-[var(--accent)] bg-[var(--accent-soft)]'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
+                    }`}
+                  >
+                    {item.label}
+                  </a>
+                );
+              })}
+              <div className="pt-2 mt-2 border-t border-[var(--border-subtle)]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    onOpenCv();
+                  }}
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium bg-[var(--accent-solid)] text-white hover:bg-[var(--accent-solid-hover)] transition-colors cursor-pointer"
+                >
+                  <FileText className="w-4 h-4" />
+                  <span>Ver o descargar CV (PDF)</span>
+                </button>
+              </div>
+            </motion.div>
+          </motion.nav>
+        )}
+      </AnimatePresence>
     </header>
 
     {/* Backdrop outside <header> so backdrop-blur on <header> never traps fixed positioning */}
-    {mobileOpen && (
-      <div
-        aria-hidden="true"
-        onClick={() => setMobileOpen(false)}
-        className="no-print lg:hidden fixed inset-0 top-16 z-30 bg-black/25"
-      />
-    )}
+    <AnimatePresence initial={false}>
+      {mobileOpen && (
+        <motion.div
+          key="mobile-backdrop"
+          aria-hidden="true"
+          onClick={() => setMobileOpen(false)}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.3, ease: SMOOTH_EASE }}
+          className="no-print lg:hidden fixed inset-0 top-16 z-30 bg-black/30 backdrop-blur-[2px]"
+        />
+      )}
+    </AnimatePresence>
     </>
   );
 }

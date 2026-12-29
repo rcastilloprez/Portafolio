@@ -20,7 +20,13 @@ const CvModal = lazy(() =>
 export function App() {
   const { theme, toggleTheme } = useTheme();
   const [cvOpen, setCvOpen] = useState(false);
+  const [cvMounted, setCvMounted] = useState(false);
   useSmoothScroll();
+
+  const openCv = () => {
+    setCvMounted(true);
+    setCvOpen(true);
+  };
 
   const sectionIds = useMemo(
     () => ['inicio', ...NAV_ITEMS.map((item) => item.id)],
@@ -44,22 +50,22 @@ export function App() {
         activeSection={activeSection}
         theme={theme}
         onToggleTheme={toggleTheme}
-        onOpenCv={() => setCvOpen(true)}
+        onOpenCv={openCv}
       />
 
       <main id="contenido-principal" className="flex-1">
-        <Hero onOpenCv={() => setCvOpen(true)} />
+        <Hero onOpenCv={openCv} />
         <About />
         <Skills />
         <Projects />
         <Education />
         <TimelineAndRoadmap />
-        <Contact onOpenCv={() => setCvOpen(true)} />
+        <Contact onOpenCv={openCv} />
       </main>
 
-      <Footer onOpenCv={() => setCvOpen(true)} />
+      <Footer onOpenCv={openCv} />
 
-      {cvOpen && (
+      {cvMounted && (
         <Suspense fallback={null}>
           <CvModal open={cvOpen} onClose={() => setCvOpen(false)} />
         </Suspense>
