@@ -7,6 +7,7 @@ import {
   FileText,
   Github,
   Linkedin,
+  Loader2,
   Mail,
   MapPin,
   Send,
@@ -28,9 +29,14 @@ interface FormErrors {
   message?: string;
 }
 
-const CONTACT_ENDPOINT =
-  (import.meta.env.VITE_CONTACT_ENDPOINT as string | undefined)?.trim() ||
-  `https://formsubmit.co/ajax/${profile.email}`;
+const WEB3FORMS_KEY = (import.meta.env.VITE_WEB3FORMS_KEY as string | undefined)?.trim() || '';
+
+const CONTACT_ENDPOINT = WEB3FORMS_KEY
+  ? 'https://api.web3forms.com/submit'
+  : (import.meta.env.VITE_CONTACT_ENDPOINT as string | undefined)?.trim() ||
+    `https://formsubmit.co/ajax/${profile.email}`;
+
+const REQUEST_TIMEOUT_MS = 15000;
 
 interface QuickTemplate {
   id: string;
@@ -67,9 +73,10 @@ export function Contact({ onOpenCv }: ContactProps) {
   const [copied, setCopied] = useState(false);
   const [activeTemplateId, setActiveTemplateId] = useState<string | null>(null);
   const [errors, setErrors] = useState<FormErrors>({});
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'sent' | 'activation' | 'error'>(
-    'idle'
-  );
+  const [status, setStatus] = useState<
+    'idle' | 'submitting' | 'sent' | 'activation' | 'timeout' | 'error'
+  >('idle');
+  const [fallbackMailto, setFallbackMailto] = useState<string>(`mailto:${profile.email}`);
 
   // Uncontrolled form refs: typing never triggers React re-renders
   const formRef = useRef<HTMLFormElement>(null);
@@ -118,20 +125,40 @@ export function Contact({ onOpenCv }: ContactProps) {
       return;
     }
 
-    const isFormSubmit = CONTACT_ENDPOINT.includes('formsubmit.co');
-    const payload = isFormSubmit
+    const isWeb3Forms = Boolean(WEB3FORMS_KEY);
+    const isFormSubmit = !isWeb3Forms && CONTACT_ENDPOINT.includes('formsubmit.co');
+    const payload = isWeb3Forms
       ? {
-          Nombre: name,
-          Correo: email,
-          Asunto: subject,
-          Mensaje: message,
-          _replyto: email,
-          _subject: `[Portafolio] ${subject}`,
-          _template: 'table',
-          _captcha: 'false',
-          _honey: honey,
+          access_key: WEB3FORMS_KEY,
+          from_name: name,
+          name,
+          email,
+          replyto: email,
+          subject: `[Portafolio] ${subject}`,
+          message,
+          botcheck: '',
         }
-      : { name, email, subject, message };
+      : isFormSubmit
+        ? {
+            Nombre: name,
+            Correo: email,
+            Asunto: subject,
+            Mensaje: message,
+            _replyto: email,
+            _subject: `[Portafolio] ${subject}`,
+            _template: 'table',
+            _captcha: 'false',
+            _honey: honey,
+          }
+        : { name, email, subject, message };
+
+    const mailtoBody = `Nombre/Empresa: ${name}\nCorreo: ${email}\n\n${message}`;
+    setFallbackMailto(
+      `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(mailtoBody)}`
+    );
+
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
     try {
       setStatus('submitting');
@@ -142,6 +169,7 @@ export function Contact({ onOpenCv }: ContactProps) {
           Accept: 'application/json',
         },
         body: JSON.stringify(payload),
+        signal: controller.signal,
       });
 
       const data = await response.json().catch(() => null);
@@ -163,8 +191,14 @@ export function Contact({ onOpenCv }: ContactProps) {
       setActiveTemplateId(null);
       setErrors({});
       formRef.current?.reset();
-    } catch {
-      setStatus('error');
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        setStatus('timeout');
+      } else {
+        setStatus('error');
+      }
+    } finally {
+      window.clearTimeout(timeoutId);
     }
   };
 
@@ -524,16 +558,24 @@ export function Contact({ onOpenCv }: ContactProps) {
                 </div>
               )}
 
-              {status === 'error' && (
+              {(status === 'error' || status === 'timeout') && (
                 <div
                   role="alert"
-                  className="p-3.5 rounded-lg border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/30 text-xs sm:text-sm text-red-700 dark:text-red-300"
+                  className="p-3.5 rounded-lg border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/30 text-xs sm:text-sm text-red-700 dark:text-red-300 space-y-2"
                 >
-                  No fue posible enviar el mensaje en este momento. Puedes escribir directamente a{' '}
-                  <a href={`mailto:${profile.email}`} className="font-mono underline">
-                    {profile.email}
+                  <p>
+                    {status === 'timeout'
+                      ? 'El servicio de correo está tardando más de lo normal en responder.'
+                      : 'No fue posible enviar el mensaje en este momento.'}{' '}
+                    Puedes enviarlo al instante desde tu correo sin perder lo que escribiste:
+                  </p>
+                  <a
+                    href={fallbackMailto}
+                    className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold underline hover:opacity-80"
+                  >
+                    <Mail className="w-3.5 h-3.5" />
+                    <span>Abrir correo hacia {profile.email}</span>
                   </a>
-                  .
                 </div>
               )}
 
@@ -546,7 +588,11 @@ export function Contact({ onOpenCv }: ContactProps) {
                   disabled={status === 'submitting'}
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold bg-[var(--accent-solid)] text-white hover:bg-[var(--accent-solid-hover)] disabled:opacity-60 transition-colors cursor-pointer"
                 >
-                  <Send className="w-4 h-4" />
+                  {status === 'submitting' ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Send className="w-4 h-4" />
+                  )}
                   <span>{status === 'submitting' ? 'Enviando...' : 'Enviar mensaje'}</span>
                 </button>
               </div>
