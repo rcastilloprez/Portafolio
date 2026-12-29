@@ -24,6 +24,7 @@ export interface ProjectItem {
   previewImageMobile?: string;
   stack: string[];
   problem: string;
+  roleSummary?: string;
   features: string[];
   explorerTitle?: string;
   explorerItems?: ProjectExplorerItem[];
@@ -46,6 +47,8 @@ export const projects: ProjectItem[] = [
     stack: ['React', 'Node.js', 'Express.js', 'PostgreSQL', 'Vercel', 'Render'],
     problem:
       'Centraliza las solicitudes de clientes, la asignación de técnicos, el control de herramientas y los permisos por rol en una sola plataforma web.',
+    roleSummary:
+      'Líder de frontend y apoyo en arquitectura, backend y base de datos; además colaboré en diseño UI en Figma, documentación y planificación ágil con Scrum (épicas e historias de usuario).',
     features: [
       'Gestión de solicitudes de servicio de clientes.',
       'Asignación de técnicos por parte de administradores.',

@@ -84,6 +84,14 @@ function ProjectCard({ project }: { project: ProjectItem }) {
             <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
               {project.subtitle} {project.problem}
             </p>
+            {project.roleSummary && (
+              <p className="mt-2.5 pl-3 border-l-2 border-[var(--accent)] text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+                <span className="font-mono text-[11px] uppercase tracking-wider font-semibold text-[var(--accent)] mr-1.5">
+                  Mi rol:
+                </span>
+                {project.roleSummary}
+              </p>
+            )}
           </div>
 
           <div className="flex flex-wrap gap-2 shrink-0">
